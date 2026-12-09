@@ -1,5 +1,5 @@
 
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import { useDarkMode } from "./theme/DarkMode";
@@ -262,13 +262,21 @@ function PageLoader() {
 function App() {
   useDarkMode();
 
+  // App-level state keeps the login success toast visible across route changes.
+  const [loginSuccessVisible, setLoginSuccessVisible] = useState(false);
+
   return (
     <Suspense fallback={<PageLoader />}>
       <BrowserRouter>
         <Routes>
 
           {/* PUBLIC ROUTES */}
-          <Route path="/" element={<Home />} />
+          <Route
+            path="/"
+            element={
+              <Home onLoginSuccess={() => setLoginSuccessVisible(true)} />
+            }
+          />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/about" element={<About />} />
           <Route path="/project" element={<Project />} />
@@ -333,6 +341,33 @@ function App() {
           <Route path="*" element={<Home />} />
 
         </Routes>
+
+        {/* This toast stays mounted across route changes until dismissed. */}
+        {loginSuccessVisible && (
+          <div
+            className="home-login-success-toast"
+            role="status"
+            aria-live="polite"
+          >
+            <span className="home-login-success-icon" aria-hidden="true">
+              ✓
+            </span>
+
+            <div className="home-login-success-copy">
+              <strong>Login successful!</strong>
+              <p>You are now signed in.</p>
+            </div>
+
+            <button
+              type="button"
+              className="home-login-success-close"
+              aria-label="Dismiss login success message"
+              onClick={() => setLoginSuccessVisible(false)}
+            >
+              ×
+            </button>
+          </div>
+        )}
       </BrowserRouter>
     </Suspense>
   );

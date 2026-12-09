@@ -15880,4 +15880,263 @@ body {
   position: relative !important;
   z-index: 2 !important;
 }
+/* =========================================================
+   HOMEPAGE LOGIN LOADING + SUCCESS TOAST
+   Append to the bottom of Home.css
+========================================================= */
+
+.hospital-login-button:disabled {
+  opacity: 0.78;
+  cursor: not-allowed;
+  transform: none !important;
+  filter: none !important;
+}
+
+.home-login-spinner {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  margin-right: 9px;
+  vertical-align: middle;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: homeLoginSpin 0.7s linear infinite;
+}
+
+.home-login-loading-status {
+  margin-top: 10px;
+  color: #087f8c;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.home-login-success-toast {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(420px, calc(100vw - 32px));
+  padding: 15px 18px;
+  box-sizing: border-box;
+  border: 1px solid #a7f3d0;
+  border-radius: 13px;
+  background: #ecfdf5;
+  color: #065f46;
+  box-shadow: 0 12px 35px rgba(6, 95, 70, 0.2);
+  transform: translateX(-50%);
+  animation: homeLoginToastIn 0.3s ease-out;
+}
+
+.home-login-success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.home-login-success-copy {
+  min-width: 0;
+}
+
+.home-login-success-copy strong {
+  display: block;
+  color: #065f46;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.home-login-success-copy p {
+  margin: 4px 0 0;
+  color: #047857;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@keyframes homeLoginSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes homeLoginToastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-login-spinner,
+  .home-login-success-toast {
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-login-success-toast {
+    top: max(12px, env(safe-area-inset-top));
+    padding: 13px 15px;
+  }
+}
+/* =========================================================
+   HOMEPAGE LOGIN LOADING + SUCCESS TOAST
+   Append to the bottom of Home.css
+========================================================= */
+
+.hospital-login-button:disabled {
+  opacity: 0.78;
+  cursor: not-allowed;
+  transform: none !important;
+  filter: none !important;
+}
+
+.home-login-spinner {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  margin-right: 9px;
+  vertical-align: middle;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: homeLoginSpin 0.7s linear infinite;
+}
+
+.home-login-loading-status {
+  margin-top: 10px;
+  color: #087f8c;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.home-login-success-toast {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(420px, calc(100vw - 32px));
+  padding: 15px 18px;
+  box-sizing: border-box;
+  border: 1px solid #a7f3d0;
+  border-radius: 13px;
+  background: #ecfdf5;
+  color: #065f46;
+  box-shadow: 0 12px 35px rgba(6, 95, 70, 0.2);
+  transform: translateX(-50%);
+  animation: homeLoginToastIn 0.3s ease-out;
+}
+
+.home-login-success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.home-login-success-copy {
+  min-width: 0;
+}
+
+.home-login-success-copy strong {
+  display: block;
+  color: #065f46;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.home-login-success-copy p {
+  margin: 4px 0 0;
+  color: #047857;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@keyframes homeLoginSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes homeLoginToastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-login-spinner,
+  .home-login-success-toast {
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-login-success-toast {
+    top: max(12px, env(safe-area-inset-top));
+    padding: 13px 15px;
+  }
+}
+
+
+/* Dismiss button for the app-wide login success toast */
+.home-login-success-close {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #065f46;
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.home-login-success-close:hover {
+  background: rgba(6, 95, 70, 0.1);
+}
+
+.home-login-success-close:focus-visible {
+  outline: 2px solid #047857;
+  outline-offset: 2px;
+}
 

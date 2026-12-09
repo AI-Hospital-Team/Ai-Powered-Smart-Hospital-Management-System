@@ -5,6 +5,7 @@ import "./Home.responsive.css";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useDarkMode } from "../../theme/DarkMode";
 
+
 /* =====================================================
    REUSABLE SVG ICON
 ===================================================== */
@@ -215,7 +216,7 @@ const Icon = ({ name, size = 24, strokeWidth = 1.8 }) => {
   );
 };
 
-function Home() {
+function Home({ onLoginSuccess }) {
   const [activeSection, setActiveSection] = useState("home");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
@@ -585,7 +586,8 @@ function Home() {
       }
     ]);
   };
-
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [loginLoadingMessage, setLoginLoadingMessage] = useState("");
   const [loginOpen, setLoginOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
@@ -595,12 +597,13 @@ function Home() {
   const [registerSuccess, setRegisterSuccess] = useState("");
   const [registerPassword, setRegisterPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
 
   const [loginRole, setLoginRole] = useState("Patient");
 
   const openLogin = (role = "Patient") => {
     setLoginRole(role);
+    setErrorMessage("");
+    setLoginLoadingMessage("");
     setLoginOpen(true);
     setRegisterOpen(false);
     setLoginMenuOpen(false);
@@ -757,6 +760,7 @@ return (
     <div
       className={`home-page ${darkMode ? "dark-theme" : "light-theme"}`}
     >
+
       {/* =====================================================
           MAIN HEADER
       ===================================================== */}
@@ -2784,7 +2788,9 @@ return (
       {loginOpen && (
         <div
           className="login-overlay"
-          onClick={() => setLoginOpen(false)}
+          onClick={() => {
+            if (!loginLoading) setLoginOpen(false);
+          }}
         >
           <div
             className="hospital-login"
@@ -2793,7 +2799,10 @@ return (
             <button
               type="button"
               className="close-login"
-              onClick={() => setLoginOpen(false)}
+              onClick={() => {
+                if (!loginLoading) setLoginOpen(false);
+              }}
+              disabled={loginLoading}
             >
               ×
             </button>
@@ -2813,7 +2822,11 @@ return (
               <button
                 type="button"
                 className={loginRole === "Patient" ? "active" : ""}
-                onClick={() => setLoginRole("Patient")}
+                onClick={() => {
+                  setLoginRole("Patient");
+                  setErrorMessage("");
+                }}
+                disabled={loginLoading}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="7" r="3" />
@@ -2825,7 +2838,11 @@ return (
               <button
                 type="button"
                 className={loginRole === "Doctor" ? "active" : ""}
-                onClick={() => setLoginRole("Doctor")}
+                onClick={() => {
+                  setLoginRole("Doctor");
+                  setErrorMessage("");
+                }}
+                disabled={loginLoading}
               >
                 <svg
                   className="doctor-role-icon"
@@ -2848,7 +2865,11 @@ return (
               <button
                 type="button"
                 className={loginRole === "Admin" ? "active" : ""}
-                onClick={() => setLoginRole("Admin")}
+                onClick={() => {
+                  setLoginRole("Admin");
+                  setErrorMessage("");
+                }}
+                disabled={loginLoading}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 3l7 3v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6l7-3z" />
@@ -2861,10 +2882,12 @@ return (
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
+
+                if (loginLoading) return;
+
                 setErrorMessage("");
-
+            
                 const formData = new FormData(e.currentTarget);
-
                 const email = formData.get("email")?.toString().trim();
                 const password = formData.get("password")?.toString();
 
@@ -2873,35 +2896,78 @@ return (
                   return;
                 }
 
-                try {
-                  const response = await fetch(
-                    `${API_URL}/auth/login`,
-                    {
-                      method: "POST",
-                      headers: {
-                        "Content-Type": "application/json",
-                      },
-                      body: JSON.stringify({
-                        email,
-                        password,
-                        role: loginRole,
-                      }),
-                    }
+                setLoginLoading(true);
+                setLoginLoadingMessage("Connecting to hospital server...");
+
+                const requestStartedAt = Date.now();
+
+                const ensureMinimumLoadingTime = async () => {
+                  const remaining = 650 - (Date.now() - requestStartedAt);
+
+                  if (remaining > 0) {
+                    await new Promise((resolve) =>
+                      window.setTimeout(resolve, remaining)
+                    );
+                  }
+                };
+
+                const controller = new AbortController();
+
+                const timeoutId = window.setTimeout(() => {
+                  controller.abort();
+                }, 60000);
+
+                const slowMessageId = window.setTimeout(() => {
+                  setLoginLoadingMessage(
+                    "The server is taking longer than usual. Please wait..."
                   );
+                }, 5000);
+
+                try {
+                  const response = await fetch(`${API_URL}/auth/login`, {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                      email,
+                      password,
+                      role: loginRole,
+                    }),
+                    signal: controller.signal,
+                  });
+
+                  setLoginLoadingMessage("Verifying your account...");
 
                   const responseText = await response.text();
 
+                  await ensureMinimumLoadingTime();
+
                   if (!response.ok) {
                     console.error("Login failed:", responseText);
-
                     setErrorMessage(
                       responseText || "Invalid email or password."
                     );
-
                     return;
                   }
 
-                  const user = JSON.parse(responseText);
+                  let user;
+
+                  try {
+                    user = JSON.parse(responseText);
+                  } catch {
+                    setErrorMessage(
+                      "Invalid response received from the hospital server."
+                    );
+                    return;
+                  }
+
+                  const userRole = user.role?.toLowerCase();
+
+                  if (!["admin", "doctor", "patient"].includes(userRole)) {
+                    setErrorMessage("Invalid user role received from server.");
+                    return;
+                  }
 
                   console.log("LOGIN SUCCESS:", user);
 
@@ -2916,26 +2982,50 @@ return (
                   localStorage.setItem("role", user.role);
                   localStorage.setItem("user", JSON.stringify(user));
 
-                  setLoginOpen(false);
+                  if (user.userId != null) {
+                    localStorage.setItem("userId", String(user.userId));
+                  }
 
-                  const userRole = user.role?.toLowerCase();
+                  if (user.patientId != null) {
+                    localStorage.setItem("patientId", String(user.patientId));
+                  }
+
+                  if (user.doctorId != null) {
+                    localStorage.setItem("doctorId", String(user.doctorId));
+                  }
+
+                  // Close the login modal, navigate to the correct dashboard,
+                  // then show the global success toast there.
+                  setLoginOpen(false);
+                  setLoginLoadingMessage("Opening your dashboard...");
 
                   if (userRole === "admin") {
                     navigate("/dashboard", { replace: true });
                   } else if (userRole === "doctor") {
                     navigate("/doctor", { replace: true });
-                  } else if (userRole === "patient") {
-                    navigate("/patient", { replace: true });
                   } else {
-                    setErrorMessage("Invalid user role.");
+                    navigate("/patient", { replace: true });
                   }
 
+                  // App.jsx owns this toast, so it survives route changes.
+                  window.requestAnimationFrame(() => {
+                    onLoginSuccess?.();
+                  });
                 } catch (error) {
                   console.error("Login error:", error);
 
+                  await ensureMinimumLoadingTime();
+
                   setErrorMessage(
-                    "Unable to connect to the hospital server."
+                    error.name === "AbortError"
+                      ? "The hospital server did not respond within 60 seconds. Please try again."
+                      : "Unable to connect to the hospital server. Please check your connection and try again."
                   );
+                } finally {
+                  window.clearTimeout(timeoutId);
+                  window.clearTimeout(slowMessageId);
+                  setLoginLoading(false);
+                  setLoginLoadingMessage("");
                 }
               }}
             >
@@ -2945,6 +3035,8 @@ return (
                 type="email"
                 name="email"
                 placeholder="Enter email or username"
+                autoComplete="username"
+                disabled={loginLoading}
                 required
               />
 
@@ -2955,11 +3047,14 @@ return (
                   type={showLoginPassword ? "text" : "password"}
                   name="password"
                   placeholder="Enter password"
+                  autoComplete="current-password"
+                  disabled={loginLoading}
                   required
                 />
                 <button
                   type="button"
                   className="show-password-btn"
+                  disabled={loginLoading}
                   onClick={() => setShowLoginPassword((previous) => !previous)}
                   aria-label={showLoginPassword ? "Hide password" : "Show password"}
                 >
@@ -2990,6 +3085,7 @@ return (
                 <button
                   type="button"
                   className="forgot-password-link"
+                  disabled={loginLoading}
                   onClick={() => {
                     setLoginOpen(false);
                     navigate("/forgot-password");
@@ -3002,9 +3098,23 @@ return (
               <button
                 type="submit"
                 className="hospital-login-button"
+                disabled={loginLoading}
               >
-                Login as {loginRole}
+                {loginLoading ? (
+                  <>
+                    <span className="home-login-spinner" aria-hidden="true"></span>
+                    Logging in...
+                  </>
+                ) : (
+                  `Login as ${loginRole}`
+                )}
               </button>
+
+              {loginLoading && (
+                <div className="home-login-loading-status" role="status" aria-live="polite">
+                  {loginLoadingMessage}
+                </div>
+              )}
             </form>
 
             {errorMessage && (
