@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import API_URL from "../../config/api";
 import "./Home.css";
 import "./Home.responsive.css";
@@ -599,6 +599,45 @@ function Home({ onLoginSuccess }) {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const [loginRole, setLoginRole] = useState("Patient");
+  const loginFormRef = useRef(null);
+
+  // Public demo-only accounts for recruiters and interviewers.
+  const demoAccounts = {
+    Patient: {
+      email: "prathmeshpatient@gmail.com",
+      password: "Panmand@123",
+    },
+    Doctor: {
+      email: "rahul.doctor@test.com",
+      password: "Doctor@123",
+    },
+    Admin: {
+      email: "radheshyam.admin@gmail.com",
+      password: "admin@123",
+    },
+  };
+
+  const useDemoLogin = (role) => {
+    if (loginLoading) return;
+
+    const credentials = demoAccounts[role];
+    const form = loginFormRef.current;
+
+    if (!credentials || !form) return;
+
+    // Fill the same fields used by normal login, then submit the form.
+    form.elements.email.value = credentials.email;
+    form.elements.password.value = credentials.password;
+    setLoginRole(role);
+    setErrorMessage("");
+
+    // Wait one frame so React commits the selected role before submission.
+    window.requestAnimationFrame(() => {
+      if (form.isConnected) {
+        form.requestSubmit();
+      }
+    });
+  };
 
   const openLogin = (role = "Patient") => {
     setLoginRole(role);
@@ -2880,6 +2919,7 @@ return (
             </div>
 
             <form
+              ref={loginFormRef}
               onSubmit={async (e) => {
                 e.preventDefault();
 
@@ -2890,6 +2930,7 @@ return (
                 const formData = new FormData(e.currentTarget);
                 const email = formData.get("email")?.toString().trim();
                 const password = formData.get("password")?.toString();
+                const submittedRole = formData.get("role")?.toString() || loginRole;
 
                 if (!email || !password) {
                   setErrorMessage("Please enter email and password.");
@@ -2932,7 +2973,7 @@ return (
                     body: JSON.stringify({
                       email,
                       password,
-                      role: loginRole,
+                      role: submittedRole,
                     }),
                     signal: controller.signal,
                   });
@@ -3029,6 +3070,8 @@ return (
                 }
               }}
             >
+              <input type="hidden" name="role" value={loginRole} readOnly />
+
               <label htmlFor="login-email">Email / Username</label>
               <input
                 id="login-email"
@@ -3093,6 +3136,38 @@ return (
                 >
                   Forgot Password?
                 </button>
+              </div>
+
+              <div className="demo-login-section">
+                <div className="demo-login-heading">Quick Demo Login</div>
+                <p className="demo-login-note">Choose a panel to autofill the demo account and sign in.</p>
+                <div className="demo-login-actions">
+                  <button
+                    type="button"
+                    className="demo-login-button"
+                    onClick={() => useDemoLogin("Patient")}
+                    disabled={loginLoading}
+                  >
+                    Patient Demo
+                  </button>
+                  <button
+                    type="button"
+                    className="demo-login-button"
+                    onClick={() => useDemoLogin("Doctor")}
+                    disabled={loginLoading}
+                  >
+                    Doctor Demo
+                  </button>
+                  <button
+                    type="button"
+                    className="demo-login-button"
+                    onClick={() => useDemoLogin("Admin")}
+                    disabled={loginLoading}
+                  >
+                    Admin Demo
+                  </button>
+                </div>
+                <p className="demo-login-disclaimer">Demo accounts are for viewing sample project data only.</p>
               </div>
 
               <button

@@ -338,7 +338,7 @@ function App() {
           </Route>
 
           {/* FALLBACK */}
-          <Route path="*" element={<Home />} />
+          <Route path="*" element={<Home onLoginSuccess={() => setLoginSuccessVisible(true)} />} />
 
         </Routes>
 
