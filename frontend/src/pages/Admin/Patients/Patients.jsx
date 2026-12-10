@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   Users,
@@ -12,11 +13,14 @@ import {
   ArrowRight,
   Trash2,
 } from "lucide-react";
+
 import ConfirmModal from "../../../components/ConfirmModal";
-import "./Patients.css";
 import SkeletonPatients from "../../../components/Skeleton/SkeletonPatients";
 import API_URL from "../../../config/api";
+import "./Patients.css";
+
 const API_BASE_URL = API_URL;
+
 function Patients() {
   const [patientToDelete, setPatientToDelete] = useState(null);
   const [patients, setPatients] = useState([]);
@@ -30,21 +34,17 @@ function Patients() {
   // LOAD PATIENTS
   // ==========================================
 
-  useEffect(() => {
-    loadPatients();
-  }, []);
-
   const loadPatients = async () => {
     try {
       setLoading(true);
       setError("");
 
-      const response = await fetch(
-        `${API_BASE_URL}/patients`
-      );
+      const response = await fetch(`${API_BASE_URL}/patients`);
 
       if (!response.ok) {
-        throw new Error("Failed to fetch patients");
+        throw new Error(
+          `Failed to fetch patients. Status: ${response.status}`
+        );
       }
 
       const data = await response.json();
@@ -52,71 +52,105 @@ function Patients() {
       setPatients(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Patients error:", err);
-
       setError(
-        "Unable to load patients. Make sure the backend is running."
+        err.message || "Unable to load patients. Please try again."
       );
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => {
+    loadPatients();
+  }, []);
+
   // ==========================================
-  // DELETE PATIENT PERMANENTLY
+  // OPEN DEACTIVATION CONFIRMATION
   // ==========================================
 
-  
-const handleDeletePatient = (patient) => {
-  if (!patient?.patientId) {
-    setError("Unable to identify this patient. Please refresh and try again.");
-    return;
-  }
+  const handleDeletePatient = (patient) => {
+    if (!patient || patient.patientId == null) {
+      setError("Unable to identify this patient. Please refresh.");
+      return;
+    }
 
-  setPatientToDelete(patient);
-};
+    if (patient.accountStatus === "INACTIVE") {
+      setError("This patient's account is already inactive.");
+      return;
+    }
 
-const confirmDeletePatient = async () => {
-  const patient = patientToDelete;
-  const patientId = patient?.patientId;
-
-  if (!patientId) return;
-
-  try {
-    setDeletingId(patientId);
     setError("");
-
-    const response = await fetch(
-      `${API_BASE_URL}/patients/${patientId}`,
-      { method: "DELETE" }
-    );
-
-    if (!response.ok) {
-      const message = await response.text();
-      throw new Error(message || "Unable to delete patient.");
-    }
-
-    setPatients(previous =>
-      previous.filter(item => item.patientId !== patientId)
-    );
-
-    if (selectedPatient?.patientId === patientId) {
-      setSelectedPatient(null);
-    }
-
-    setPatientToDelete(null);
-
-  } catch (err) {
-    console.error("Delete patient error:", err);
-    setError(err.message || "Unable to delete patient. Please try again.");
-    setPatientToDelete(null);
-
-  } finally {
-    setDeletingId(null);
-  }
-};
+    setPatientToDelete(patient);
+  };
 
   // ==========================================
-  // FILTER
+  // DEACTIVATE PATIENT ACCOUNT
+  // ==========================================
+
+  const confirmDeletePatient = async () => {
+    const patient = patientToDelete;
+    const patientId = patient?.patientId;
+
+    if (patientId == null || deletingId !== null) {
+      return;
+    }
+
+    try {
+      setDeletingId(patientId);
+      setError("");
+
+      const response = await fetch(
+        `${API_BASE_URL}/patients/${patientId}/deactivate`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        const message = await response.text();
+
+        throw new Error(
+          message ||
+            `Unable to deactivate account. Status: ${response.status}`
+        );
+      }
+
+      // Update the patient card without deleting the patient record.
+      setPatients((previous) =>
+        previous.map((item) =>
+          item.patientId === patientId
+            ? { ...item, accountStatus: "INACTIVE" }
+            : item
+        )
+      );
+
+      // Update the details modal if it is open.
+      setSelectedPatient((previous) =>
+        previous?.patientId === patientId
+          ? { ...previous, accountStatus: "INACTIVE" }
+          : previous
+      );
+
+      setPatientToDelete(null);
+    } catch (err) {
+      console.error("Deactivate patient error:", err);
+
+      setError(
+        err.message || "Unable to deactivate patient. Please try again."
+      );
+
+      setPatientToDelete(null);
+    } finally {
+      // Always reset the loading state.
+      setDeletingId(null);
+    }
+  };
+
+  // ==========================================
+  // FILTER PATIENTS
   // ==========================================
 
   const filteredPatients = useMemo(() => {
@@ -135,59 +169,46 @@ const confirmDeletePatient = async () => {
         patient.bloodGroup,
         patient.patientId,
       ]
-        .map((value) =>
-          String(value ?? "").toLowerCase()
-        )
-        .some((value) =>
-          value.includes(search)
-        )
+        .map((value) => String(value ?? "").toLowerCase())
+        .some((value) => value.includes(search))
     );
   }, [patients, searchTerm]);
 
   // ==========================================
-  // INITIAL
+  // HELPERS
   // ==========================================
 
-  const getInitial = (name) => {
-    return (
-      name?.trim()?.charAt(0)?.toUpperCase() ||
-      "P"
-    );
-  };
-
-  // ==========================================
-  // DATE FORMAT
-  // ==========================================
+  const getInitial = (name) =>
+    name?.trim()?.charAt(0)?.toUpperCase() || "P";
 
   const formatDate = (date) => {
-    if (!date) {
-      return "-";
-    }
+    if (!date) return "-";
 
-    try {
-      return new Date(date).toLocaleDateString(
-        "en-IN",
-        {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        }
-      );
-    } catch {
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
       return date;
     }
+
+    return parsedDate.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   };
 
-// ==========================================
-// LOADING
-// ==========================================
-if (loading) {
-  return (
-    <div className="admin-patients-page">
-      <SkeletonPatients />
-    </div>
-  );
-}
+  // ==========================================
+  // LOADING
+  // ==========================================
+
+  if (loading) {
+    return (
+      <div className="admin-patients-page">
+        <SkeletonPatients />
+      </div>
+    );
+  }
+
   // ==========================================
   // PAGE
   // ==========================================
@@ -195,20 +216,15 @@ if (loading) {
   return (
     <div className="admin-patients-page">
 
-      {/* ========================================
-          PAGE HEADER
-      ======================================== */}
+      {/* PAGE HEADER */}
 
       <div className="patients-page-header">
-
         <div className="patients-page-title">
-
           <div className="patients-title-icon">
             <Users size={27} />
           </div>
 
           <div>
-
             <div className="patients-section-label">
               Patient Management
             </div>
@@ -216,12 +232,9 @@ if (loading) {
             <h1>Patients</h1>
 
             <p>
-              View and manage all registered hospital
-              patients.
+              View and manage all registered hospital patients.
             </p>
-
           </div>
-
         </div>
 
         <button
@@ -232,80 +245,49 @@ if (loading) {
           <RefreshCw size={16} />
           Refresh
         </button>
-
       </div>
 
-      {/* ========================================
-          ERROR
-      ======================================== */}
+      {/* ERROR */}
 
       {error && (
         <div className="patients-error">
-
           <div>
-            <strong>
-              Unable to load patients
-            </strong>
-
+            <strong>Patient operation failed</strong>
             <p>{error}</p>
           </div>
 
           <button onClick={loadPatients}>
             Try Again
           </button>
-
         </div>
       )}
 
-      {/* ========================================
-          SUMMARY
-      ======================================== */}
+      {/* SUMMARY */}
 
       <div className="patients-summary-card">
-
         <div className="patients-summary-icon">
           <Users size={24} />
         </div>
 
         <div>
-
-          <span>
-            Total Registered Patients
-          </span>
-
-          <strong>
-            {patients.length}
-          </strong>
+          <span>Total Registered Patients</span>
+          <strong>{patients.length}</strong>
 
           <small>
-            {filteredPatients.length} patients currently
-            displayed
+            {filteredPatients.length} patients currently displayed
           </small>
-
         </div>
-
       </div>
 
-      {/* ========================================
-          SEARCH
-      ======================================== */}
+      {/* SEARCH */}
 
       <div className="patients-toolbar">
-
         <div className="patients-toolbar-heading">
-
-          <h2>
-            Patient Directory
-          </h2>
-
-          <p>
-            Search and view patient information.
-          </p>
-
+          <h2>Patient Directory</h2>
+          <p>Search and view patient information.</p>
         </div>
 
         <div className="patients-search">
-
           <Search size={17} />
 
           <input
@@ -313,424 +295,301 @@ if (loading) {
             placeholder="Search patients..."
             value={searchTerm}
             onChange={(event) =>
-              setSearchTerm(
-                event.target.value
-              )
+              setSearchTerm(event.target.value)
             }
           />
 
           {searchTerm && (
             <button
               type="button"
-              onClick={() =>
-                setSearchTerm("")
-              }
+              onClick={() => setSearchTerm("")}
               className="patients-clear-search"
             >
               <X size={15} />
             </button>
           )}
-
         </div>
-
       </div>
 
-      {/* ========================================
-          EMPTY
-      ======================================== */}
+      {/* EMPTY STATES */}
 
       {patients.length === 0 ? (
-
         <div className="patients-empty">
-
           <div className="patients-empty-icon">
             <Users size={36} />
           </div>
 
-          <h3>
-            No Patients Found
-          </h3>
+          <h3>No Patients Found</h3>
 
           <p>
-            There are no registered patients in the
-            hospital system yet.
+            There are no registered patients in the hospital system yet.
           </p>
 
           <button onClick={loadPatients}>
             <RefreshCw size={15} />
             Refresh
           </button>
-
         </div>
-
       ) : filteredPatients.length === 0 ? (
-
         <div className="patients-empty">
-
           <div className="patients-empty-icon">
             <Search size={34} />
           </div>
 
-          <h3>
-            No Matching Patients
-          </h3>
+          <h3>No Matching Patients</h3>
 
           <p>
-            Try searching with a different name, email,
-            phone or patient ID.
+            Try searching with a different name, email, phone or patient ID.
           </p>
 
-          <button
-            onClick={() =>
-              setSearchTerm("")
-            }
-          >
+          <button onClick={() => setSearchTerm("")}>
             Clear Search
           </button>
-
         </div>
-
       ) : (
 
-        /* ========================================
-            PATIENT GRID
-        ======================================== */
+        /* PATIENT GRID */
 
         <div className="patients-grid">
+          {filteredPatients.map((patient, index) => {
+            const isDeleting =
+              deletingId === patient.patientId;
 
-          {filteredPatients.map(
-            (patient, index) => {
+            const isInactive =
+              patient.accountStatus === "INACTIVE";
 
-              const isDeleting =
-                deletingId === patient.patientId;
+            return (
+              <div
+                className="admin-patient-card"
+                key={patient.patientId ?? index}
+                style={{
+                  animationDelay: `${index * 0.05}s`,
+                }}
+              >
 
-              return (
-                <div
-                  className="admin-patient-card"
-                  key={
-                    patient.patientId ?? index
-                  }
-                  style={{
-                    animationDelay:
-                      `${index * 0.05}s`,
-                  }}
-                >
+                {/* CARD HEADER */}
 
-                  {/* CARD TOP */}
-
-                  <div className="patient-card-top">
-
-                    <div className="patient-avatar">
-                      {getInitial(
-                        patient.name
-                      )}
-                    </div>
-
-                    <div className="patient-card-name">
-
-                      <h3>
-                        {patient.name ||
-                          `Patient #${patient.patientId}`}
-                      </h3>
-
-                      <span>
-                        Patient ID: #
-                        {patient.patientId ?? "-"}
-                      </span>
-
-                    </div>
-
-                    <div className="patient-active-dot">
-                      <span></span>
-                    </div>
-
+                <div className="patient-card-top">
+                  <div className="patient-avatar">
+                    {getInitial(patient.name)}
                   </div>
 
-                  {/* PATIENT INFO */}
-
-                  <div className="patient-info-grid">
-
-                    <div className="patient-info-item">
-
-                      <VenusAndMars size={15} />
-
-                      <div>
-                        <small>
-                          Gender
-                        </small>
-
-                        <strong>
-                          {patient.gender || "-"}
-                        </strong>
-                      </div>
-
-                    </div>
-
-                    <div className="patient-info-item">
-
-                      <CalendarDays size={15} />
-
-                      <div>
-                        <small>
-                          Age
-                        </small>
-
-                        <strong>
-                          {patient.age
-                            ? `${patient.age} years`
-                            : "-"}
-                        </strong>
-                      </div>
-
-                    </div>
-
-                    <div className="patient-info-item">
-
-                      <Droplets size={15} />
-
-                      <div>
-                        <small>
-                          Blood Group
-                        </small>
-
-                        <strong>
-                          {patient.bloodGroup || "-"}
-                        </strong>
-                      </div>
-
-                    </div>
-
-                    <div className="patient-info-item">
-
-                      <Phone size={15} />
-
-                      <div>
-                        <small>
-                          Phone
-                        </small>
-
-                        <strong>
-                          {patient.phone || "-"}
-                        </strong>
-                      </div>
-
-                    </div>
-
-                  </div>
-
-                  {/* EMAIL */}
-
-                  <div className="patient-email">
-
-                    <Mail size={14} />
+                  <div className="patient-card-name">
+                    <h3>
+                      {patient.name ||
+                        `Patient #${patient.patientId}`}
+                    </h3>
 
                     <span>
-                      {patient.email ||
-                        "No email available"}
+                      Patient ID: #{patient.patientId ?? "-"}
                     </span>
-
                   </div>
 
-                  {/* ACTIONS */}
-
-                  <div
+                  <span
                     style={{
-                      display: "flex",
-                      gap: "10px",
-                      marginTop: "12px",
+                      padding: "6px 10px",
+                      borderRadius: "20px",
+                      fontSize: "11px",
+                      fontWeight: "700",
+                      background: isInactive
+                        ? "#fee2e2"
+                        : "#dcfce7",
+                      color: isInactive
+                        ? "#b91c1c"
+                        : "#15803d",
                     }}
                   >
+                    {patient.accountStatus || "UNKNOWN"}
+                  </span>
+                </div>
 
-                    {/* VIEW */}
+                {/* PATIENT INFORMATION */}
 
-                    <button
-                      className="patient-view-button"
-                      onClick={() =>
-                        setSelectedPatient(
-                          patient
-                        )
-                      }
-                      disabled={isDeleting}
-                      style={{
-                        flex: 1,
-                      }}
-                    >
-                      View Patient
-                      <ArrowRight size={15} />
-                    </button>
+                <div className="patient-info-grid">
 
-                    {/* DELETE */}
+                  <div className="patient-info-item">
+                    <VenusAndMars size={15} />
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleDeletePatient(
-                          patient
-                        )
-                      }
-                      disabled={isDeleting}
-                      title="Delete patient permanently"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: "6px",
-                        border: "none",
-                        borderRadius: "10px",
-                        padding: "0 14px",
-                        background:
-                          isDeleting
-                            ? "#9ca3af"
-                            : "#dc2626",
-                        color: "#ffffff",
-                        fontWeight: "700",
-                        cursor:
-                          isDeleting
-                            ? "not-allowed"
-                            : "pointer",
-                        minWidth: "52px",
-                        opacity:
-                          isDeleting ? 0.7 : 1,
-                      }}
-                    >
+                    <div>
+                      <small>Gender</small>
+                      <strong>{patient.gender || "-"}</strong>
+                    </div>
+                  </div>
 
-                      <Trash2 size={16} />
+                  <div className="patient-info-item">
+                    <CalendarDays size={15} />
 
-                      <span>
-                        {isDeleting
-                          ? "Deleting..."
-                          : "Delete"}
-                      </span>
+                    <div>
+                      <small>Age</small>
+                      <strong>
+                        {patient.age
+                          ? `${patient.age} years`
+                          : "-"}
+                      </strong>
+                    </div>
+                  </div>
 
-                    </button>
+                  <div className="patient-info-item">
+                    <Droplets size={15} />
 
+                    <div>
+                      <small>Blood Group</small>
+                      <strong>{patient.bloodGroup || "-"}</strong>
+                    </div>
+                  </div>
+
+                  <div className="patient-info-item">
+                    <Phone size={15} />
+
+                    <div>
+                      <small>Phone</small>
+                      <strong>{patient.phone || "-"}</strong>
+                    </div>
                   </div>
 
                 </div>
-              );
-            }
-          )}
 
+                {/* EMAIL */}
+
+                <div className="patient-email">
+                  <Mail size={14} />
+
+                  <span>
+                    {patient.email || "No email available"}
+                  </span>
+                </div>
+
+                {/* ACTIONS */}
+
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "10px",
+                    marginTop: "12px",
+                  }}
+                >
+                  <button
+                    className="patient-view-button"
+                    onClick={() => setSelectedPatient(patient)}
+                    disabled={isDeleting}
+                    style={{ flex: 1 }}
+                  >
+                    View Patient
+                    <ArrowRight size={15} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDeletePatient(patient)}
+                    disabled={isDeleting || isInactive}
+                    title={
+                      isInactive
+                        ? "Account already inactive"
+                        : "Deactivate patient account"
+                    }
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "6px",
+                      border: "none",
+                      borderRadius: "10px",
+                      padding: "0 14px",
+                      background:
+                        isDeleting || isInactive
+                          ? "#9ca3af"
+                          : "#dc2626",
+                      color: "#ffffff",
+                      fontWeight: "700",
+                      cursor:
+                        isDeleting || isInactive
+                          ? "not-allowed"
+                          : "pointer",
+                      opacity:
+                        isDeleting || isInactive ? 0.7 : 1,
+                    }}
+                  >
+                    <Trash2 size={16} />
+
+                    <span>
+                      {isDeleting
+                        ? "Deactivating..."
+                        : isInactive
+                          ? "Inactive"
+                          : "Deactivate"}
+                    </span>
+                  </button>
+                </div>
+
+              </div>
+            );
+          })}
         </div>
       )}
 
-      {/* ========================================
-          PATIENT DETAILS MODAL
-      ======================================== */}
+      {/* PATIENT DETAILS MODAL */}
 
       {selectedPatient && (
-
         <div
           className="patient-modal-overlay"
-          onClick={() =>
-            setSelectedPatient(null)
-          }
+          onClick={() => setSelectedPatient(null)}
         >
-
           <div
             className="patient-modal"
-            onClick={(event) =>
-              event.stopPropagation()
-            }
+            onClick={(event) => event.stopPropagation()}
           >
 
             <div className="patient-modal-header">
-
               <div className="patient-modal-title">
-
                 <div className="patient-modal-avatar">
-                  {getInitial(
-                    selectedPatient.name
-                  )}
+                  {getInitial(selectedPatient.name)}
                 </div>
 
                 <div>
-
-                  <h2>
-                    {selectedPatient.name ||
-                      "Patient"}
-                  </h2>
+                  <h2>{selectedPatient.name || "Patient"}</h2>
 
                   <p>
-                    Patient ID: #
-                    {selectedPatient.patientId ||
-                      "-"}
+                    Patient ID: #{selectedPatient.patientId ?? "-"}
                   </p>
-
                 </div>
-
               </div>
 
               <button
                 className="patient-modal-close"
-                onClick={() =>
-                  setSelectedPatient(null)
-                }
+                onClick={() => setSelectedPatient(null)}
               >
                 <X size={19} />
               </button>
-
             </div>
 
             <div className="patient-modal-content">
-
               <div className="patient-detail-section">
-
-                <h3>
-                  Personal Information
-                </h3>
+                <h3>Personal Information</h3>
 
                 <div className="patient-detail-grid">
 
                   <div>
-                    <small>
-                      Full Name
-                    </small>
-
-                    <strong>
-                      {selectedPatient.name ||
-                        "-"}
-                    </strong>
+                    <small>Full Name</small>
+                    <strong>{selectedPatient.name || "-"}</strong>
                   </div>
 
                   <div>
-                    <small>
-                      Email
-                    </small>
-
-                    <strong>
-                      {selectedPatient.email ||
-                        "-"}
-                    </strong>
+                    <small>Email</small>
+                    <strong>{selectedPatient.email || "-"}</strong>
                   </div>
 
                   <div>
-                    <small>
-                      Phone
-                    </small>
-
-                    <strong>
-                      {selectedPatient.phone ||
-                        "-"}
-                    </strong>
+                    <small>Phone</small>
+                    <strong>{selectedPatient.phone || "-"}</strong>
                   </div>
 
                   <div>
-                    <small>
-                      Gender
-                    </small>
-
-                    <strong>
-                      {selectedPatient.gender ||
-                        "-"}
-                    </strong>
+                    <small>Gender</small>
+                    <strong>{selectedPatient.gender || "-"}</strong>
                   </div>
 
                   <div>
-                    <small>
-                      Age
-                    </small>
-
+                    <small>Age</small>
                     <strong>
                       {selectedPatient.age
                         ? `${selectedPatient.age} years`
@@ -739,81 +598,57 @@ if (loading) {
                   </div>
 
                   <div>
-                    <small>
-                      Blood Group
-                    </small>
+                    <small>Blood Group</small>
+                    <strong>{selectedPatient.bloodGroup || "-"}</strong>
+                  </div>
 
+                  <div>
+                    <small>Date of Birth</small>
                     <strong>
-                      {selectedPatient.bloodGroup ||
-                        "-"}
+                      {formatDate(selectedPatient.dateOfBirth)}
                     </strong>
                   </div>
 
                   <div>
-                    <small>
-                      Date of Birth
-                    </small>
-
+                    <small>Patient ID</small>
                     <strong>
-                      {formatDate(
-                        selectedPatient.dateOfBirth
-                      )}
+                      #{selectedPatient.patientId ?? "-"}
                     </strong>
                   </div>
 
                   <div>
-                    <small>
-                      Patient ID
-                    </small>
-
+                    <small>Account Status</small>
                     <strong>
-                      #
-                      {selectedPatient.patientId ||
-                        "-"}
+                      {selectedPatient.accountStatus || "UNKNOWN"}
                     </strong>
                   </div>
 
                 </div>
-
               </div>
 
               <div className="patient-address">
-
-                <small>
-                  Address
-                </small>
+                <small>Address</small>
 
                 <p>
                   {selectedPatient.address ||
                     "No address available."}
                 </p>
-
               </div>
-
             </div>
 
             <div className="patient-modal-footer">
-
               <button
-                onClick={() =>
-                  setSelectedPatient(null)
-                }
+                onClick={() => setSelectedPatient(null)}
               >
                 Close
               </button>
 
-              {/* DELETE FROM MODAL */}
-
               <button
                 type="button"
-                onClick={() =>
-                  handleDeletePatient(
-                    selectedPatient
-                  )
-                }
+                onClick={() => handleDeletePatient(selectedPatient)}
                 disabled={
-                  deletingId ===
-                  selectedPatient.patientId
+                  deletingId === selectedPatient.patientId ||
+                  selectedPatient.accountStatus === "INACTIVE"
                 }
                 style={{
                   display: "flex",
@@ -823,56 +658,48 @@ if (loading) {
                   borderRadius: "8px",
                   padding: "10px 16px",
                   background:
-                    deletingId ===
-                    selectedPatient.patientId
+                    selectedPatient.accountStatus === "INACTIVE"
                       ? "#9ca3af"
                       : "#dc2626",
                   color: "#ffffff",
                   fontWeight: "700",
-                  cursor:
-                    deletingId ===
-                    selectedPatient.patientId
-                      ? "not-allowed"
-                      : "pointer",
+                  cursor: "pointer",
                 }}
               >
-
                 <Trash2 size={16} />
 
-                {deletingId ===
-                selectedPatient.patientId
-                  ? "Deleting..."
-                  : "Delete Permanently"}
-
+                {selectedPatient.accountStatus === "INACTIVE"
+                  ? "Account Inactive"
+                  : "Deactivate Account"}
               </button>
-
             </div>
 
           </div>
-
         </div>
       )}
 
-<ConfirmModal
-  isOpen={!!patientToDelete}
-  variant="danger"
-  title="Delete Patient Permanently?"
-  message={
-    patientToDelete
-      ? `Are you sure you want to permanently delete ${patientToDelete.name || "this patient"}?`
-      : ""
-  }
-  warning={
-    patientToDelete
-      ? `Patient ID: #${patientToDelete.patientId}. This action cannot be undone.`
-      : ""
-  }
-  confirmText="Delete Permanently"
-  cancelText="Cancel"
-  onConfirm={confirmDeletePatient}
-  onCancel={() => setPatientToDelete(null)}
-  loading={deletingId !== null}
-/>
+      {/* CONFIRMATION MODAL */}
+
+      <ConfirmModal
+        isOpen={!!patientToDelete}
+        variant="danger"
+        title="Deactivate Patient Account?"
+        message={
+          patientToDelete
+            ? `Deactivate the login account for ${patientToDelete.name}?`
+            : ""
+        }
+        warning="The patient record and medical history will be preserved. The patient will no longer be able to log in."
+        confirmText="Deactivate Account"
+        cancelText="Cancel"
+        onConfirm={confirmDeletePatient}
+        onCancel={() => {
+          if (deletingId === null) {
+            setPatientToDelete(null);
+          }
+        }}
+        loading={deletingId !== null}
+      />
 
     </div>
   );

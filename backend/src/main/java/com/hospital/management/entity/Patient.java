@@ -8,11 +8,21 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "patients")
 public class Patient {
+@Transient
+private String accountStatus;
 
+public String getAccountStatus() {
+    return accountStatus;
+}
+
+public void setAccountStatus(String accountStatus) {
+    this.accountStatus = accountStatus;
+}
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "patient_id")
