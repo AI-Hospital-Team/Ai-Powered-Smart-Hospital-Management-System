@@ -25,37 +25,46 @@ public class PatientService {
         this.userRepository = userRepository;
     }
 
+    // Get all patients with account status
     public List<Patient> getAllPatients() {
-    List<Patient> patients = patientRepository.findAll();
 
-    patients.forEach(patient -> {
-        String status = userRepository
-                .findByPatientId(patient.getPatientId())
-                .map(User::getStatus)
-                .orElse("NO_ACCOUNT");
+        List<Patient> patients = patientRepository.findAll();
 
-        patient.setAccountStatus(status);
-    });
+        patients.forEach(patient -> {
 
-    return patients;
-}
+            String status = userRepository
+                    .findByPatientId(patient.getPatientId())
+                    .map(User::getStatus)
+                    .orElse("NO_ACCOUNT");
 
+            patient.setAccountStatus(status);
+        });
+
+        return patients;
+    }
+
+    // Get patient by ID
     public Patient getPatientById(Integer patientId) {
+
         return patientRepository.findById(patientId)
                 .orElseThrow(() ->
-                    new RuntimeException("Patient not found"));
+                        new RuntimeException("Patient not found"));
     }
 
+    // Get patient by email
     public Patient getPatientByEmail(String email) {
+
         return patientRepository.findByEmail(email)
                 .orElseThrow(() ->
-                    new RuntimeException("Patient not found"));
+                        new RuntimeException("Patient not found"));
     }
 
+    // Create patient
     public Patient createPatient(Patient patient) {
         return patientRepository.save(patient);
     }
 
+    // Update patient
     public Patient updatePatient(
             Integer patientId,
             Patient updatedPatient) {
@@ -74,22 +83,29 @@ public class PatientService {
         return patientRepository.save(patient);
     }
 
-    // Deactivate patient without deleting medical data
+    // Deactivate patient account without deleting medical data
     @Transactional
-    public void deletePatient(Integer patientId) {
+    public void deactivatePatient(Integer patientId) {
 
         // Verify patient exists
         getPatientById(patientId);
 
-        // Find linked login account
-        userRepository.findByPatientId(patientId)
-                .ifPresent(user -> {
-                    user.setStatus("INACTIVE");
-                    userRepository.save(user);
-                });
+        // Find linked user account
+        User user = userRepository.findByPatientId(patientId)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "Patient login account not found"));
 
-        // IMPORTANT:
-        // Do not delete the patient record.
-        // Preserve patient information and medical history.
+        // Deactivate login account
+        user.setStatus("INACTIVE");
+
+        userRepository.save(user);
+
+        // Patient record and medical history remain unchanged
+    }
+
+    // Keep existing delete endpoint compatible
+    public void deletePatient(Integer patientId) {
+        deactivatePatient(patientId);
     }
 }
