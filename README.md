@@ -3,6 +3,8 @@ An intelligent full-stack Hospital Management System designed to digitally manag
 
 The application combines a React frontend, Spring Boot backend, MySQL database, and a local Ollama + Llama 3.2 AI service. It is designed around three user roles: Admin, Doctor, and Patient.
 Project note: This README documents the intended architecture and the features described by the project team. The status table near the end distinguishes implemented features from items that still need verification. Do not treat documentation alone as proof that every feature has passed testing.
+# Live link
+https://ai-hospital-team.github.io/Ai-Powered-Smart-Hospital-Management-System/
 
 👨‍💻 Authors
 1. Prathmesh Gavram Panmand — GitHub
