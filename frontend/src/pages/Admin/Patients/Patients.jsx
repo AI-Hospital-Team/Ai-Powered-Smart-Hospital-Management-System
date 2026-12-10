@@ -12,12 +12,13 @@ import {
   ArrowRight,
   Trash2,
 } from "lucide-react";
-
+import ConfirmModal from "../../../components/ConfirmModal";
 import "./Patients.css";
 import SkeletonPatients from "../../../components/Skeleton/SkeletonPatients";
 import API_URL from "../../../config/api";
 const API_BASE_URL = API_URL;
 function Patients() {
+  const [patientToDelete, setPatientToDelete] = useState(null);
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -64,80 +65,55 @@ function Patients() {
   // DELETE PATIENT PERMANENTLY
   // ==========================================
 
-  const handleDeletePatient = async (patient) => {
-    const patientId = patient?.patientId;
+  
+const handleDeletePatient = (patient) => {
+  if (!patient?.patientId) {
+    setError("Unable to identify this patient. Please refresh and try again.");
+    return;
+  }
 
-    if (!patientId) {
-      alert("Patient ID not found.");
-      return;
-    }
+  setPatientToDelete(patient);
+};
 
-    const patientName =
-      patient?.name || `Patient #${patientId}`;
+const confirmDeletePatient = async () => {
+  const patient = patientToDelete;
+  const patientId = patient?.patientId;
 
-    const confirmed = window.confirm(
-      `⚠️ DELETE PATIENT PERMANENTLY?\n\n` +
-        `Patient: ${patientName}\n` +
-        `Patient ID: #${patientId}\n\n` +
-        `This action cannot be undone.\n\n` +
-        `Do you want to permanently delete this patient?`
+  if (!patientId) return;
+
+  try {
+    setDeletingId(patientId);
+    setError("");
+
+    const response = await fetch(
+      `${API_BASE_URL}/patients/${patientId}`,
+      { method: "DELETE" }
     );
 
-    if (!confirmed) {
-      return;
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(message || "Unable to delete patient.");
     }
 
-    try {
-      setDeletingId(patientId);
-      setError("");
+    setPatients(previous =>
+      previous.filter(item => item.patientId !== patientId)
+    );
 
-      const response = await fetch(
-        `${API_BASE_URL}/patients/${patientId}`,
-        {
-          method: "DELETE",
-        }
-      );
-
-      if (!response.ok) {
-        const message = await response.text();
-
-        throw new Error(
-          message || "Failed to delete patient."
-        );
-      }
-
-      // Remove patient from UI immediately
-      setPatients((previousPatients) =>
-        previousPatients.filter(
-          (currentPatient) =>
-            currentPatient.patientId !== patientId
-        )
-      );
-
-      // Close modal if deleted patient was open
-      if (
-        selectedPatient?.patientId === patientId
-      ) {
-        setSelectedPatient(null);
-      }
-
-      alert(
-        `Patient "${patientName}" deleted successfully.`
-      );
-    } catch (err) {
-      console.error(
-        "Delete patient error:",
-        err
-      );
-
-      alert(
-        err.message ||
-          "Failed to delete patient."
-      );
-    } finally {
-      setDeletingId(null);
+    if (selectedPatient?.patientId === patientId) {
+      setSelectedPatient(null);
     }
-  };
+
+    setPatientToDelete(null);
+
+  } catch (err) {
+    console.error("Delete patient error:", err);
+    setError(err.message || "Unable to delete patient. Please try again.");
+    setPatientToDelete(null);
+
+  } finally {
+    setDeletingId(null);
+  }
+};
 
   // ==========================================
   // FILTER
@@ -876,6 +852,27 @@ if (loading) {
 
         </div>
       )}
+
+<ConfirmModal
+  isOpen={!!patientToDelete}
+  variant="danger"
+  title="Delete Patient Permanently?"
+  message={
+    patientToDelete
+      ? `Are you sure you want to permanently delete ${patientToDelete.name || "this patient"}?`
+      : ""
+  }
+  warning={
+    patientToDelete
+      ? `Patient ID: #${patientToDelete.patientId}. This action cannot be undone.`
+      : ""
+  }
+  confirmText="Delete Permanently"
+  cancelText="Cancel"
+  onConfirm={confirmDeletePatient}
+  onCancel={() => setPatientToDelete(null)}
+  loading={deletingId !== null}
+/>
 
     </div>
   );
