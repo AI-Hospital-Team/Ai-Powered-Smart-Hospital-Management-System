@@ -1,4 +1,4 @@
-   # AI-Powered Smart Hospital Management System
+# AI-Powered Smart Hospital Management System
 
 <p align="center">
   **A Full-Stack Healthcare Management Platform with AI Integration**
