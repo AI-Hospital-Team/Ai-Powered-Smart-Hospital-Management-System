@@ -26,8 +26,19 @@ public class PatientService {
     }
 
     public List<Patient> getAllPatients() {
-        return patientRepository.findAll();
-    }
+    List<Patient> patients = patientRepository.findAll();
+
+    patients.forEach(patient -> {
+        String status = userRepository
+                .findByPatientId(patient.getPatientId())
+                .map(User::getStatus)
+                .orElse("NO_ACCOUNT");
+
+        patient.setAccountStatus(status);
+    });
+
+    return patients;
+}
 
     public Patient getPatientById(Integer patientId) {
         return patientRepository.findById(patientId)
