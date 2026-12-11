@@ -15,7 +15,8 @@ function Login() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-
+  const [loadingMessage, setLoadingMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const navigate = useNavigate();
 
   // =========================================================
@@ -28,6 +29,7 @@ function Login() {
     const savedDarkMode = localStorage.getItem("darkMode");
 
     setErrorMessage("");
+    setSuccessMessage("");
 
     const cleanEmail = email.trim();
 
@@ -36,7 +38,40 @@ function Login() {
       return;
     }
 
+    // Prevent duplicate login requests.
+    if (loading) return;
+
     setLoading(true);
+    setLoadingMessage("Connecting to hospital server...");
+
+    // Keep the loading indicator visible long enough to be noticed,
+    // even when the backend responds almost immediately.
+    const loadingStartedAt = Date.now();
+    const MIN_LOGIN_FEEDBACK_MS = 650;
+
+    const ensureMinimumLoadingTime = async () => {
+      const remainingTime =
+        MIN_LOGIN_FEEDBACK_MS - (Date.now() - loadingStartedAt);
+
+      if (remainingTime > 0) {
+        await new Promise((resolve) =>
+          window.setTimeout(resolve, remainingTime)
+        );
+      }
+    };
+
+    // Stop waiting if the server does not respond in time.
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => {
+      controller.abort();
+    }, 60000);
+
+    // Give the user feedback if the request is taking longer than usual.
+    const slowMessageId = window.setTimeout(() => {
+      setLoadingMessage(
+        "The server is taking longer than usual. Please wait..."
+      );
+    }, 5000);
 
     try {
       const response = await fetch(
@@ -53,8 +88,12 @@ function Login() {
             password: password,
             role: role,
           }),
+
+          signal: controller.signal,
         }
       );
+
+      setLoadingMessage("Verifying your account...");
 
       const contentType =
         response.headers.get("content-type");
@@ -71,6 +110,10 @@ function Login() {
       } else {
         data = await response.text();
       }
+
+      // Make sure the user can see the loading state before we
+      // show an error or redirect to the dashboard.
+      await ensureMinimumLoadingTime();
 
       console.log("LOGIN STATUS:", response.status);
       console.log("LOGIN RESPONSE:", data);
@@ -312,6 +355,18 @@ function Login() {
       }
 
       // =====================================================
+      // LOGIN SUCCESS MESSAGE
+      // =====================================================
+
+      setSuccessMessage("Login successful!");
+      setLoadingMessage("Redirecting to your dashboard...");
+
+      // Keep the success toast visible before changing pages.
+      await new Promise((resolve) =>
+        window.setTimeout(resolve, 1200)
+      );
+
+      // =====================================================
       // REDIRECT
       // =====================================================
 
@@ -339,13 +394,17 @@ function Login() {
       }
 
     } catch (error) {
+      await ensureMinimumLoadingTime();
+
       console.error(
         "LOGIN ERROR:",
         error
       );
 
       setErrorMessage(
-        "Cannot connect to the hospital server. Make sure Spring Boot is running on port 8080."
+        error.name === "AbortError"
+          ? "The hospital server did not respond within 60 seconds. Please try again."
+          : "Cannot connect to the hospital server. Please check your connection and try again."
       );
 
       if (savedDarkMode !== null) {
@@ -360,7 +419,10 @@ function Login() {
       }
 
     } finally {
+      window.clearTimeout(timeoutId);
+      window.clearTimeout(slowMessageId);
       setLoading(false);
+      setLoadingMessage("");
     }
   };
 
@@ -386,6 +448,22 @@ function Login() {
 
   return (
     <div className="login-page">
+
+      {successMessage && (
+        <div
+          className="login-success-toast"
+          role="status"
+          aria-live="polite"
+        >
+          <span className="login-success-toast-icon" aria-hidden="true">
+            ✓
+          </span>
+          <div className="login-success-toast-content">
+            <strong>{successMessage}</strong>
+            <span>Redirecting to your {role.toLowerCase()} dashboard...</span>
+          </div>
+        </div>
+      )}
 
       <div className="login-background-glow login-glow-one"></div>
       <div className="login-background-glow login-glow-two"></div>
@@ -472,6 +550,7 @@ function Login() {
                     ? "login-role-tab active"
                     : "login-role-tab"
                 }
+                disabled={loading}
                 onClick={() => {
                   setRole("Patient");
                   setErrorMessage("");
@@ -490,6 +569,7 @@ function Login() {
                     ? "login-role-tab active"
                     : "login-role-tab"
                 }
+                disabled={loading}
                 onClick={() => {
                   setRole("Doctor");
                   setErrorMessage("");
@@ -508,6 +588,7 @@ function Login() {
                     ? "login-role-tab active"
                     : "login-role-tab"
                 }
+                disabled={loading}
                 onClick={() => {
                   setRole("Admin");
                   setErrorMessage("");
@@ -557,6 +638,7 @@ function Login() {
                   placeholder="Enter your email"
                   autoComplete="email"
                   required
+                  disabled={loading}
                 />
 
               </div>
@@ -592,11 +674,13 @@ function Login() {
                   placeholder="Enter your password"
                   autoComplete="current-password"
                   required
+                  disabled={loading}
                 />
 
                 <button
                   type="button"
                   className="password-toggle"
+                  disabled={loading}
                   onClick={() =>
                     setShowPassword(
                       (previous) =>
@@ -625,6 +709,7 @@ function Login() {
               <button
                 type="button"
                 className="forgot-password-button"
+                disabled={loading}
                 onClick={
                   handleForgotPassword
                 }
@@ -649,11 +734,12 @@ function Login() {
               type="submit"
               className="login-button"
               disabled={loading}
+              aria-busy={loading}
             >
 
               {loading ? (
                 <>
-                  <span className="login-spinner"></span>
+                  <span className="login-spinner" aria-hidden="true"></span>
                   Logging in...
                 </>
               ) : (
@@ -666,6 +752,16 @@ function Login() {
               )}
 
             </button>
+
+            {loading && (
+              <div
+                className="login-loading-status"
+                role="status"
+                aria-live="polite"
+              >
+                {loadingMessage}
+              </div>
+            )}
 
           </form>
 

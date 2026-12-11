@@ -1,3 +1,4 @@
+
 package com.hospital.management.config;
 
 import org.springframework.context.annotation.Bean;
@@ -24,22 +25,18 @@ public class SecurityConfig {
             throws Exception {
 
         http
-            // Disable CSRF because this is a REST API
             .csrf(csrf -> csrf.disable())
 
-            // Enable CORS
             .cors(cors ->
                 cors.configurationSource(corsConfigurationSource())
             )
 
-            // Stateless API
             .sessionManagement(session ->
                 session.sessionCreationPolicy(
                     SessionCreationPolicy.STATELESS
                 )
             )
 
-            // Allow authentication endpoints
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .anyRequest().permitAll()
@@ -53,32 +50,27 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Allow React/Vite running on any localhost port
         configuration.setAllowedOriginPatterns(
-    List.of(
-        "http://localhost:*",
-        "http://127.0.0.1:*",
-        "https://ai-powered-smart-hospital-managemen.vercel.app"
-    )
-);
+            List.of(
+                "http://localhost:*",
+                "http://127.0.0.1:*",
+                "https://ai-powered-smart-hospital-managemen.vercel.app"
+            )
+        );
 
-        // Allowed HTTP methods
         configuration.setAllowedMethods(
             List.of(
                 "GET",
                 "POST",
                 "PUT",
+                "PATCH",
                 "DELETE",
                 "OPTIONS"
             )
         );
 
-        // Allow all request headers
-        configuration.setAllowedHeaders(
-            List.of("*")
-        );
+        configuration.setAllowedHeaders(List.of("*"));
 
-        // Allow cookies/authentication credentials
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source =

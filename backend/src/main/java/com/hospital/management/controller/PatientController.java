@@ -1,11 +1,12 @@
+
 package com.hospital.management.controller;
 
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -18,7 +19,6 @@ import com.hospital.management.service.PatientService;
 
 @RestController
 @RequestMapping("/api/patients")
-
 public class PatientController {
 
     private final PatientService patientService;
@@ -74,13 +74,27 @@ public class PatientController {
         );
     }
 
-    // Delete patient
+    // Deactivate patient account
+    @PatchMapping("/{patientId}/deactivate")
+    public ResponseEntity<String> deactivatePatient(
+            @PathVariable Integer patientId) {
+
+        patientService.deactivatePatient(patientId);
+
+        return ResponseEntity.ok(
+                "Patient account deactivated successfully"
+        );
+    }
+
+    // Delete patient (existing endpoint)
     @DeleteMapping("/{patientId}")
     public ResponseEntity<String> deletePatient(
             @PathVariable Integer patientId) {
 
         patientService.deletePatient(patientId);
 
-        return ResponseEntity.ok("Patient deleted successfully");
+        return ResponseEntity.ok(
+                "Patient deleted successfully"
+        );
     }
 }
