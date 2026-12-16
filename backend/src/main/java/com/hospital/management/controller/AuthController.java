@@ -1,21 +1,22 @@
+
 package com.hospital.management.controller;
+
+import java.time.LocalDateTime;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.hospital.management.dto.LoginResponse;
 import com.hospital.management.entity.PasswordResetRequest;
 import com.hospital.management.entity.User;
+import com.hospital.management.exception.GlobalExceptionHandler;
 import com.hospital.management.service.AuthService;
 
 @RestController
 @RequestMapping("/api/auth")
-
 public class AuthController {
 
     private final AuthService authService;
@@ -24,13 +25,14 @@ public class AuthController {
         this.authService = authService;
     }
 
-    // =========================================================
+    // =====================================================
     // LOGIN
-    // =========================================================
+    // =====================================================
 
     @PostMapping("/login")
     public ResponseEntity<?> login(
-            @RequestBody LoginRequest request) {
+            @RequestBody LoginRequest request,
+            HttpServletRequest httpRequest) {
 
         try {
 
@@ -42,165 +44,125 @@ public class AuthController {
 
             return ResponseEntity.ok(user);
 
-        } catch (RuntimeException e) {
+        } catch (RuntimeException exception) {
+
+            GlobalExceptionHandler.ApiError error =
+                    new GlobalExceptionHandler.ApiError(
+                            LocalDateTime.now(),
+                            HttpStatus.UNAUTHORIZED.value(),
+                            HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                            exception.getMessage() != null
+                                    ? exception.getMessage()
+                                    : "Invalid email or password",
+                            httpRequest.getRequestURI()
+                    );
 
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
-                    .body(e.getMessage());
+                    .body(error);
         }
     }
 
-    // =========================================================
+    // =====================================================
     // PATIENT REGISTRATION
-    // =========================================================
+    // =====================================================
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(
+    public ResponseEntity<User> register(
             @RequestBody RegisterRequest request) {
 
-        try {
+        User user = authService.registerPatient(
+                request.fullName(),
+                request.email(),
+                request.password(),
+                request.mobile(),
+                request.dob(),
+                request.gender(),
+                request.bloodGroup(),
+                request.address()
+        );
 
-            User user = authService.registerPatient(
-                    request.fullName(),
-                    request.email(),
-                    request.password(),
-                    request.mobile(),
-                    request.dob(),
-                    request.gender(),
-                    request.bloodGroup(),
-                    request.address()
-            );
-
-            return ResponseEntity
-                    .status(HttpStatus.CREATED)
-                    .body(user);
-
-        } catch (RuntimeException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
-        }
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(user);
     }
 
-    // =========================================================
+    // =====================================================
     // DOCTOR REGISTRATION
-    // =========================================================
+    // =====================================================
 
     @PostMapping("/register-doctor")
-    public ResponseEntity<?> registerDoctor(
+    public ResponseEntity<User> registerDoctor(
             @RequestBody DoctorRegisterRequest request) {
 
-        try {
+        User user = authService.registerDoctor(
+                request.fullName(),
+                request.email(),
+                request.password(),
+                request.mobile(),
+                request.dob(),
+                request.gender(),
+                request.specialization(),
+                request.qualification(),
+                request.medicalRegistrationNo(),
+                request.hospitalAssociation(),
+                request.address()
+        );
 
-            User user = authService.registerDoctor(
-                    request.fullName(),
-                    request.email(),
-                    request.password(),
-                    request.mobile(),
-                    request.dob(),
-                    request.gender(),
-                    request.specialization(),
-                    request.qualification(),
-                    request.medicalRegistrationNo(),
-                    request.hospitalAssociation(),
-                    request.address()
-            );
-
-            return ResponseEntity
-                    .status(HttpStatus.CREATED)
-                    .body(user);
-
-        } catch (RuntimeException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
-        }
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(user);
     }
 
-    // =========================================================
+    // =====================================================
     // PASSWORD RESET REQUEST
-    // =========================================================
-    //
-    // User enters registered email.
-    // Request is created with PENDING status.
-    // Admin can approve/reject from Admin panel.
-    //
-    // =========================================================
+    // =====================================================
 
     @PostMapping("/password-reset/request")
-    public ResponseEntity<?> createPasswordResetRequest(
+    public ResponseEntity<PasswordResetRequest>
+    createPasswordResetRequest(
             @RequestBody PasswordResetRequestDto request) {
 
-        try {
+        PasswordResetRequest result =
+                authService.createPasswordResetRequest(
+                        request.email()
+                );
 
-            PasswordResetRequest result =
-                    authService.createPasswordResetRequest(
-                            request.email()
-                    );
-
-            return ResponseEntity.ok(result);
-
-        } catch (RuntimeException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
-        }
+        return ResponseEntity.ok(result);
     }
 
-    // =========================================================
+    // =====================================================
     // PASSWORD RESET AFTER ADMIN APPROVAL
-    // =========================================================
-    //
-    // User provides:
-    // Email
-    // Request Code
-    // New Password
-    //
-    // Request must have APPROVED status.
-    //
-    // =========================================================
+    // =====================================================
 
     @PostMapping("/password-reset/reset")
-    public ResponseEntity<?> resetPasswordByRequest(
+    public ResponseEntity<String> resetPasswordByRequest(
             @RequestBody ResetPasswordByRequestDto request) {
 
-        try {
+        authService.resetPasswordByRequest(
+                request.email(),
+                request.requestCode(),
+                request.newPassword()
+        );
 
-            authService.resetPasswordByRequest(
-                    request.email(),
-                    request.requestCode(),
-                    request.newPassword()
-            );
-
-            return ResponseEntity.ok(
-                    "Password reset successfully"
-            );
-
-        } catch (RuntimeException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
-        }
+        return ResponseEntity.ok(
+                "Password reset successfully"
+        );
     }
 
-    // =========================================================
-    // REQUEST DTOs
-    // =========================================================
+    // =====================================================
+    // LOGIN REQUEST DTO
+    // =====================================================
 
     public record LoginRequest(
             String email,
             String password,
             String role
-    ) {
-    }
+    ) {}
 
-    // =========================================================
-    // PATIENT REGISTER DTO
-    // =========================================================
+    // =====================================================
+    // PATIENT REGISTRATION DTO
+    // =====================================================
 
     public record RegisterRequest(
             String fullName,
@@ -211,12 +173,11 @@ public class AuthController {
             String gender,
             String bloodGroup,
             String address
-    ) {
-    }
+    ) {}
 
-    // =========================================================
-    // DOCTOR REGISTER DTO
-    // =========================================================
+    // =====================================================
+    // DOCTOR REGISTRATION DTO
+    // =====================================================
 
     public record DoctorRegisterRequest(
             String fullName,
@@ -230,26 +191,23 @@ public class AuthController {
             String medicalRegistrationNo,
             String hospitalAssociation,
             String address
-    ) {
-    }
+    ) {}
 
-    // =========================================================
+    // =====================================================
     // PASSWORD RESET REQUEST DTO
-    // =========================================================
+    // =====================================================
 
     public record PasswordResetRequestDto(
             String email
-    ) {
-    }
+    ) {}
 
-    // =========================================================
+    // =====================================================
     // PASSWORD RESET DTO
-    // =========================================================
+    // =====================================================
 
     public record ResetPasswordByRequestDto(
             String email,
             String requestCode,
             String newPassword
-    ) {
-    }
+    ) {}
 }

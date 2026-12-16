@@ -3245,162 +3245,275 @@ return (
             </div>
 
             <form
-              onSubmit={async (e) => {
-                e.preventDefault();
+              
+onSubmit={async (e) => {
+  e.preventDefault();
 
-                const form = e.currentTarget;
+  const form = e.currentTarget;
 
-                setRegisterError("");
-                setRegisterSuccess("");
+  setRegisterError("");
+  setRegisterSuccess("");
 
-                const formData = new FormData(e.currentTarget);
-                const fullName = formData.get("fullName")?.trim();
-                const email = formData.get("email")?.trim();
-                const mobile = formData.get("mobile")?.trim();
-                const dob = formData.get("dob");
-                const gender = formData.get("gender");
-                const bloodGroup = formData.get("bloodGroup")?.trim();
-                const address = formData.get("address")?.trim();
+  const formData = new FormData(form);
 
-                if (registerRole === "Patient" && !bloodGroup) {
-                  setRegisterError("Please select your blood group.");
-                  return;
-                }
+  const fullName = String(formData.get("fullName") || "").trim();
+  const email = String(formData.get("email") || "").trim();
+  const mobile = String(formData.get("mobile") || "").trim();
+  const dob = String(formData.get("dob") || "");
+  const gender = String(formData.get("gender") || "");
+  const bloodGroup = String(formData.get("bloodGroup") || "").trim();
+  const address = String(formData.get("address") || "").trim();
 
-                if (!address) {
-                  setRegisterError("Address is required.");
-                  return;
-                }
+  const isDoctor = registerRole === "Doctor";
 
-                if (!/^[A-Za-z ]{2,50}$/.test(fullName)) {
-                  setRegisterError("Please enter a valid full name using letters only.");
-                  return;
-                }
+  // -------------------------------------------------
+  // BASIC VALIDATION
+  // -------------------------------------------------
 
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                  setRegisterError("Please enter a valid email address.");
-                  return;
-                }
+  if (!fullName || !email || !mobile || !dob || !gender || !address) {
+    setRegisterError("Please fill in all required fields.");
+    return;
+  }
 
-                if (!/^[6-9][0-9]{9}$/.test(mobile)) {
-                  setRegisterError("Mobile number must be exactly 10 digits and start with 6-9.");
-                  return;
-                }
+  if (registerRole === "Patient" && !bloodGroup) {
+    setRegisterError("Please select your blood group.");
+    return;
+  }
 
-                if (!dob) {
-                  setRegisterError("Please select your date of birth.");
-                  return;
-                }
+  if (!/^[A-Za-z ]{2,50}$/.test(fullName)) {
+    setRegisterError("Please enter a valid full name using letters only.");
+    return;
+  }
 
-                const selectedDate = new Date(dob);
-                const today = new Date();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setRegisterError("Please enter a valid email address.");
+    return;
+  }
 
-                if (selectedDate > today) {
-                  setRegisterError("Date of birth cannot be in the future.");
-                  return;
-                }
+  if (!/^[6-9][0-9]{9}$/.test(mobile)) {
+    setRegisterError("Mobile number must be exactly 10 digits and start with 6-9.");
+    return;
+  }
 
-                if (!gender) {
-                  setRegisterError("Please select your gender.");
-                  return;
-                }
+  // -------------------------------------------------
+  // DATE OF BIRTH AND AGE VALIDATION
+  // -------------------------------------------------
 
-                const strongPassword =
-                  registerPassword.length >= 8 &&
-                  /[A-Z]/.test(registerPassword) &&
-                  /[a-z]/.test(registerPassword) &&
-                  /\d/.test(registerPassword) &&
-                  /[^A-Za-z0-9]/.test(registerPassword);
+  const [year, month, day] = dob.split("-").map(Number);
 
-                if (!strongPassword) {
-                  setRegisterError("Password must be 8+ characters and include uppercase, lowercase, number and special character.");
-                  return;
-                }
+  const birthDate = new Date(year, month - 1, day);
+  const today = new Date();
 
-                if (registerPassword !== confirmPassword) {
-                  setRegisterError("Passwords do not match.");
-                  return;
-                }
+  if (
+    birthDate.getFullYear() !== year ||
+    birthDate.getMonth() !== month - 1 ||
+    birthDate.getDate() !== day
+  ) {
+    setRegisterError("Please enter a valid date of birth.");
+    return;
+  }
 
-                try {
-                  const isDoctor = registerRole === "Doctor";
+  if (dob > [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-")) {
+    setRegisterError("Date of birth cannot be in the future.");
+    return;
+  }
 
-                  const response = await fetch(
-                    isDoctor
-                      ? `${API_URL}/auth/register-doctor`
-                      : `${API_URL}/auth/register`,
-                    {
-                      method: "POST",
-                      headers: {
-                        "Content-Type": "application/json",
-                      },
-                      body: JSON.stringify(
-                        isDoctor
-                          ? {
-                              fullName,
-                              email,
-                              password: registerPassword,
-                              mobile,
-                              dob,
-                              gender,
-                              specialization: formData.get("specialization")?.trim(),
-                              qualification: formData.get("qualification")?.trim(),
-                              medicalRegistrationNo: formData
-                                .get("medicalRegistrationNo")
-                                ?.trim(),
-                              hospitalAssociation: formData
-                                .get("hospitalAssociation")
-                                ?.trim(),
-                              address,
-                            }
-                          : {
-                              fullName,
-                              email,
-                              mobile,
-                              dob,
-                              gender,
-                              bloodGroup,
-                              address,
-                              password: registerPassword,
-                            }
-                      ),
-                    }
-                  );
+  let calculatedDoctorAge =
+    today.getFullYear() - year;
 
-                  const data = await response.json();
+  if (
+    today.getMonth() + 1 < month ||
+    (
+      today.getMonth() + 1 === month &&
+      today.getDate() < day
+    )
+  ) {
+    calculatedDoctorAge--;
+  }
 
-                  if (!response.ok) {
-                    throw new Error(data || "Registration failed");
-                  }
+  if (isDoctor && calculatedDoctorAge < 18) {
+    setRegisterError("Doctors must be at least 18 years old.");
+    return;
+  }
 
-                  if (isDoctor) {
-                    setRegisterSuccess(
-                      "Doctor application submitted successfully. Please wait for Admin approval."
-                    );
-                  } else {
-                    setRegisterSuccess(
-                      "Account created successfully. Please login."
-                    );
-                  }
+  if (calculatedDoctorAge > 120) {
+    setRegisterError("Please enter a valid date of birth.");
+    return;
+  }
 
-                  form.reset();
-                  setRegisterPassword("");
-                  setConfirmPassword("");
-                  setCalculatedAge("");
-                  setRegisterRole("Patient");
+  if (!gender) {
+    setRegisterError("Please select your gender.");
+    return;
+  }
 
-                  setTimeout(() => {
-                    openLogin(isDoctor ? "Doctor" : "Patient");
-                  }, 2000);
+  // -------------------------------------------------
+  // DOCTOR DETAILS VALIDATION
+  // -------------------------------------------------
 
-                } catch (error) {
-                  setRegisterError(
-                    error.message || "Something went wrong. Please try again."
-                  );
-                }
-                                
-              }}
-            >
+  const specialization = String(
+    formData.get("specialization") || ""
+  ).trim();
+
+  const qualification = String(
+    formData.get("qualification") || ""
+  ).trim();
+
+  const medicalRegistrationNo = String(
+    formData.get("medicalRegistrationNo") || ""
+  ).trim();
+
+  const hospitalAssociation = String(
+    formData.get("hospitalAssociation") || ""
+  ).trim();
+
+  if (isDoctor) {
+    if (
+      !specialization ||
+      !qualification ||
+      !medicalRegistrationNo ||
+      !hospitalAssociation
+    ) {
+      setRegisterError("Please complete all professional details.");
+      return;
+    }
+  }
+
+  // -------------------------------------------------
+  // PASSWORD VALIDATION
+  // -------------------------------------------------
+
+  const strongPassword =
+    registerPassword.length >= 8 &&
+    /[A-Z]/.test(registerPassword) &&
+    /[a-z]/.test(registerPassword) &&
+    /\d/.test(registerPassword) &&
+    /[^A-Za-z0-9]/.test(registerPassword);
+
+  if (!strongPassword) {
+    setRegisterError(
+      "Password must be 8+ characters and include uppercase, lowercase, number and special character."
+    );
+    return;
+  }
+
+  if (registerPassword !== confirmPassword) {
+    setRegisterError("Passwords do not match.");
+    return;
+  }
+
+  // -------------------------------------------------
+  // API REQUEST
+  // -------------------------------------------------
+
+  try {
+    const response = await fetch(
+      isDoctor
+        ? `${API_URL}/auth/register-doctor`
+        : `${API_URL}/auth/register`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(
+          isDoctor
+            ? {
+                fullName,
+                email,
+                password: registerPassword,
+                mobile,
+                dob,
+                gender,
+                specialization,
+                qualification,
+                medicalRegistrationNo,
+                hospitalAssociation,
+                address,
+              }
+            : {
+                fullName,
+                email,
+                password: registerPassword,
+                mobile,
+                dob,
+                gender,
+                bloodGroup,
+                address,
+              }
+        ),
+      }
+    );
+
+    // -------------------------------------------------
+    // SAFE RESPONSE PARSING
+    // Supports both JSON and plain-text responses.
+    // -------------------------------------------------
+
+    const responseText = await response.text();
+
+    let data = null;
+
+    if (responseText) {
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        data = responseText;
+      }
+    }
+
+    // -------------------------------------------------
+    // HANDLE API ERRORS
+    // -------------------------------------------------
+
+    if (!response.ok) {
+      const errorMessage =
+        typeof data === "string"
+          ? data
+          : data?.message ||
+            data?.error ||
+            "Registration failed. Please try again.";
+
+      throw new Error(errorMessage);
+    }
+
+    // -------------------------------------------------
+    // SUCCESS
+    // -------------------------------------------------
+
+    if (isDoctor) {
+      setRegisterSuccess(
+        "Doctor application submitted successfully. Please wait for Admin approval."
+      );
+    } else {
+      setRegisterSuccess(
+        "Account created successfully. Please login."
+      );
+    }
+
+    form.reset();
+
+    setRegisterPassword("");
+    setConfirmPassword("");
+    setCalculatedAge("");
+    setRegisterRole("Patient");
+
+    setTimeout(() => {
+      openLogin(isDoctor ? "Doctor" : "Patient");
+    }, 2000);
+
+  } catch (error) {
+    console.error("Registration error:", error);
+
+    setRegisterError(
+      error.message || "Something went wrong. Please try again."
+    );
+  }
+}}
+>
 
               <div className="register-field">
                 <label>Register As</label>
