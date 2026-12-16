@@ -1,3 +1,4 @@
+
 package com.hospital.management.controller;
 
 import java.util.List;
@@ -10,7 +11,6 @@ import com.hospital.management.service.DoctorService;
 
 @RestController
 @RequestMapping("/api/doctors")
-
 public class DoctorController {
 
     private final DoctorService doctorService;
@@ -19,18 +19,21 @@ public class DoctorController {
         this.doctorService = doctorService;
     }
 
-    // =========================================================
+    // =====================================================
     // GET ALL DOCTORS
-    // =========================================================
+    // =====================================================
 
     @GetMapping
-    public List<Doctor> getAllDoctors() {
-        return doctorService.getAllDoctors();
+    public ResponseEntity<List<Doctor>> getAllDoctors() {
+
+        return ResponseEntity.ok(
+                doctorService.getAllDoctors()
+        );
     }
 
-    // =========================================================
+    // =====================================================
     // GET DOCTOR BY ID
-    // =========================================================
+    // =====================================================
 
     @GetMapping("/{doctorId}")
     public ResponseEntity<Doctor> getDoctorById(
@@ -41,10 +44,9 @@ public class DoctorController {
         );
     }
 
-    // =========================================================
+    // =====================================================
     // GET DOCTORS BY SHIFT
-    // DAY / NIGHT
-    // =========================================================
+    // =====================================================
 
     @GetMapping("/shift/{shift}")
     public ResponseEntity<List<Doctor>> getDoctorsByShift(
@@ -55,94 +57,66 @@ public class DoctorController {
         );
     }
 
-    // =========================================================
+    // =====================================================
     // CREATE DOCTOR ACCOUNT
-    // Used when Admin creates doctor directly
-    // =========================================================
+    // ADMIN CREATES DOCTOR DIRECTLY
+    // =====================================================
 
     @PostMapping("/account")
-    public ResponseEntity<?> createDoctorAccount(
+    public ResponseEntity<Doctor> createDoctorAccount(
             @RequestBody DoctorAccountRequest request) {
 
-        try {
+        Doctor doctor = new Doctor();
 
-            Doctor doctor = new Doctor();
+        doctor.setName(request.name());
+        doctor.setEmail(request.email());
+        doctor.setSpecialization(request.specialization());
 
-            doctor.setName(request.name());
-            doctor.setEmail(request.email());
-            doctor.setSpecialization(request.specialization());
+        Doctor savedDoctor =
+                doctorService.createDoctorAccount(
+                        doctor,
+                        request.email(),
+                        request.password()
+                );
 
-            Doctor savedDoctor =
-                    doctorService.createDoctorAccount(
-                            doctor,
-                            request.email(),
-                            request.password()
-                    );
-
-            return ResponseEntity.ok(savedDoctor);
-
-        } catch (RuntimeException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
-        }
+        return ResponseEntity.ok(savedDoctor);
     }
 
-    // =========================================================
-    // ADMIN APPROVES PENDING DOCTOR
-    // Doctor status  -> APPROVED
-    // User status    -> ACTIVE
-    // =========================================================
+    // =====================================================
+    // ADMIN APPROVES DOCTOR
+    // Doctor status -> APPROVED
+    // User status   -> ACTIVE
+    // =====================================================
 
     @PutMapping("/{doctorId}/approve")
-    public ResponseEntity<?> approveDoctor(
+    public ResponseEntity<Doctor> approveDoctor(
             @PathVariable Integer doctorId) {
 
-        try {
+        Doctor doctor =
+                doctorService.approveDoctor(doctorId);
 
-            Doctor doctor =
-                    doctorService.approveDoctor(doctorId);
-
-            return ResponseEntity.ok(doctor);
-
-        } catch (RuntimeException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
-        }
+        return ResponseEntity.ok(doctor);
     }
 
-    // =========================================================
-    // ADMIN REJECTS PENDING DOCTOR
-    // Doctor status  -> REJECTED
-    // User status    -> REJECTED
-    // =========================================================
+    // =====================================================
+    // ADMIN REJECTS DOCTOR
+    // Doctor status -> REJECTED
+    // User status   -> REJECTED
+    // =====================================================
 
     @PutMapping("/{doctorId}/reject")
-    public ResponseEntity<?> rejectDoctor(
+    public ResponseEntity<Doctor> rejectDoctor(
             @PathVariable Integer doctorId) {
 
-        try {
+        Doctor doctor =
+                doctorService.rejectDoctor(doctorId);
 
-            Doctor doctor =
-                    doctorService.rejectDoctor(doctorId);
-
-            return ResponseEntity.ok(doctor);
-
-        } catch (RuntimeException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
-        }
+        return ResponseEntity.ok(doctor);
     }
 
-    // =========================================================
+    // =====================================================
     // CREATE DOCTOR
-    // Existing doctor creation endpoint
-    // =========================================================
+    // =====================================================
 
     @PostMapping
     public ResponseEntity<Doctor> createDoctor(
@@ -153,9 +127,9 @@ public class DoctorController {
         );
     }
 
-    // =========================================================
+    // =====================================================
     // UPDATE DOCTOR
-    // =========================================================
+    // =====================================================
 
     @PutMapping("/{doctorId}")
     public ResponseEntity<Doctor> updateDoctor(
@@ -170,9 +144,9 @@ public class DoctorController {
         );
     }
 
-    // =========================================================
+    // =====================================================
     // DELETE DOCTOR
-    // =========================================================
+    // =====================================================
 
     @DeleteMapping("/{doctorId}")
     public ResponseEntity<String> deleteDoctor(
@@ -185,15 +159,14 @@ public class DoctorController {
         );
     }
 
-    // =========================================================
-    // REQUEST USED WHEN ADMIN CREATES A DOCTOR
-    // =========================================================
+    // =====================================================
+    // ADMIN DOCTOR ACCOUNT REQUEST
+    // =====================================================
 
     public record DoctorAccountRequest(
             String name,
             String email,
             String password,
             String specialization
-    ) {
-    }
+    ) {}
 }
