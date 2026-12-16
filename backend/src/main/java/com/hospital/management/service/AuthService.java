@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +28,7 @@ public class AuthService {
 
     // New Admin Password Reset flow
     private final PasswordResetRequestRepository passwordResetRequestRepository;
+    private final PasswordEncoder passwordEncoder;
 
     // =====================================================
     // CONSTRUCTOR
@@ -38,7 +39,8 @@ public class AuthService {
             PatientRepository patientRepository,
             DoctorRepository doctorRepository,
             NotificationService notificationService,
-            PasswordResetRequestRepository passwordResetRequestRepository) {
+            PasswordResetRequestRepository passwordResetRequestRepository,
+            PasswordEncoder passwordEncoder)  {
 
         this.userRepository = userRepository;
         this.patientRepository = patientRepository;
@@ -46,6 +48,7 @@ public class AuthService {
         this.notificationService = notificationService;
         this.passwordResetRequestRepository =
                 passwordResetRequestRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // =====================================================
@@ -87,14 +90,32 @@ public class AuthService {
         // -------------------------------------------------
         // CHECK PASSWORD
         // -------------------------------------------------
+String storedPassword = user.getPassword();
 
-        if (user.getPassword() == null ||
-                !user.getPassword().equals(password)) {
+if (storedPassword == null) {
+    throw new RuntimeException("Invalid email or password");
+}
 
-            throw new RuntimeException(
-                    "Invalid email or password"
-            );
-        }
+boolean isBCrypt = storedPassword.startsWith("$2a$")
+        || storedPassword.startsWith("$2b$")
+        || storedPassword.startsWith("$2y$");
+
+if (isBCrypt) {
+
+    if (!passwordEncoder.matches(password, storedPassword)) {
+        throw new RuntimeException("Invalid email or password");
+    }
+
+} else {
+
+    if (!storedPassword.equals(password)) {
+        throw new RuntimeException("Invalid email or password");
+    }
+
+    // Upgrade the old plaintext password to BCrypt
+    user.setPassword(passwordEncoder.encode(password));
+    userRepository.save(user);
+}
 
         // -------------------------------------------------
         // CHECK ACCOUNT STATUS
@@ -542,8 +563,7 @@ public class AuthService {
         // UPDATE PASSWORD
         // -------------------------------------------------
 
-        user.setPassword(newPassword);
-
+user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
 
         // -------------------------------------------------
@@ -711,7 +731,7 @@ public class AuthService {
         User user = new User();
 
         user.setEmail(cleanEmail);
-        user.setPassword(password);
+        user.setPassword(passwordEncoder.encode(password));      
         user.setRole("Patient");
 
         // Patient accounts are immediately active
@@ -932,8 +952,7 @@ public class AuthService {
         User user = new User();
 
         user.setEmail(cleanEmail);
-        user.setPassword(password);
-
+        user.setPassword(passwordEncoder.encode(password));
         // Backend decides the role
         user.setRole("Doctor");
 
