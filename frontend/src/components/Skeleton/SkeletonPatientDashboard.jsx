@@ -431,48 +431,6 @@ function SkeletonPatientDashboard() {
         </div>
 
       </section>
-
-
-      {/* =====================================================
-          AI HEALTH ASSISTANT
-      ===================================================== */}
-
-      <section className="skeleton-patient-ai-panel">
-
-        <div className="skeleton-patient-panel-header">
-
-          <div>
-            <Skeleton
-              type="text"
-              className="skeleton-patient-panel-label"
-            />
-
-            <Skeleton
-              type="title"
-              className="skeleton-patient-ai-title"
-            />
-          </div>
-
-        </div>
-
-        <Skeleton
-          type="text"
-          className="skeleton-patient-ai-description"
-        />
-
-        <Skeleton
-          type="input"
-          className="skeleton-patient-ai-input"
-        />
-
-        <Skeleton
-          type="button"
-          className="skeleton-patient-ai-button"
-        />
-
-      </section>
-
-
       {/* =====================================================
           QUICK ACTIONS
       ===================================================== */}
