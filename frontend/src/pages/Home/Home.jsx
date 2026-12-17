@@ -894,18 +894,6 @@ return (
               About
             </a>
 
-            <a
-                href="#ai-healthcare"
-                className={`nav-link ${
-                  activeSection === "ai-healthcare" ? "active" : ""
-                }`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection("ai-healthcare");
-                }}
-              >
-                AI
-              </a>
 
             <a
               href="#contact"
@@ -1308,32 +1296,12 @@ return (
                     <Icon name="arrow" size={17} />
                   </span>
                 </button>
-
-                <button
-                  type="button"
-                  className="hero-assistant-card health-assistant"
-                  onClick={() => navigate("/ai-health-assistant")}
-                >
-                  <span className="assistant-icon health-icon">
-                    <Icon
-                      name="ai"
-                      size={24}
-                      strokeWidth={1.8}
-                    />
-                  </span>
-                  <span className="assistant-content">
-                    <strong>AI Healthcare Assistant</strong>
-                  </span>
-                  <span className="assistant-arrow">
-                    <Icon name="arrow" size={17} />
-                  </span>
-                </button>
               </div>
 
               <div className="hero-card-footer">
                 <div className="footer-status">
                   <span className="status-dot"></span>
-                  <strong>2 Smart Healthcare Tools</strong>
+                  <strong> Smart Healthcare Tool</strong>
                 </div>
                 <span className="footer-separator"></span>
                 <span className="footer-text">
@@ -1533,45 +1501,7 @@ return (
     Explore →
   </a>
 </div>
-
-    {/* AI Healthcare */}
-    <div className="service-card ai-card">
-      <div className="service-icon">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <rect x="5" y="6" width="14" height="13" rx="3" />
-          <path d="M9 6V4M15 6V4M9 19v2M15 19v2" />
-          <circle cx="9.5" cy="12" r="1" />
-          <circle cx="14.5" cy="12" r="1" />
-          <path d="M9 16h6" />
-        </svg>
-      </div>
-
-      <h3>AI Healthcare</h3>
-
-      <p>
-        Use intelligent healthcare tools for symptom
-        analysis, risk alerts and medical information.
-      </p>
-
-      <a
-        href="#ai-healthcare"
-        onClick={(e) => {
-          e.preventDefault();
-          navigate("/ai-health-assistant");
-        }}
-      >
-        Explore AI →
-      </a>
-    </div>
-
-  </div>
+</div>
 </section>
 
 {/* =====================================================
@@ -2490,123 +2420,6 @@ return (
         </div>
       </section>
 
-{/* =====================================================
-    AI HEALTH ASSISTANT — REDIRECT CARD
-===================================================== */}
-<section className="home-ai-section" id="ai-healthcare">
-
-  {/* LEFT SIDE */}
-  <div className="home-ai-content">
-
-    <span className="home-ai-label">
-      AI HEALTHCARE
-    </span>
-
-    <h2>
-      Smart Healthcare,
-      <br />
-      Powered by AI
-    </h2>
-
-    <p>
-      Get general health guidance from our AI Health
-      Assistant. Describe your symptoms and receive
-      helpful information instantly.
-    </p>
-
-    <button
-      type="button"
-      className="home-ai-button"
-      onClick={() => navigate("/ai-health-assistant")}
-    >
-      Open AI Health Assistant
-    </button>
-
-  </div>
-
-
-  {/* RIGHT SIDE */}
-  <button
-    type="button"
-    className="home-ai-card"
-    onClick={() => navigate("/ai-health-assistant")}
-  >
-
-    <div className="home-ai-image">
-
-      {/* Floating Features */}
-
-      <div className="ai-feature ai-feature-guidance">
-        <span className="ai-feature-icon guidance-icon"></span>
-        <strong>Instant<br />Guidance</strong>
-      </div>
-
-      <div className="ai-feature ai-feature-symptom">
-        <span className="ai-feature-icon symptom-icon"></span>
-        <strong>Symptom<br />Analysis</strong>
-      </div>
-
-      <div className="ai-feature ai-feature-safe">
-        <span className="ai-feature-icon safe-icon"></span>
-        <strong>Safe &<br />Reliable</strong>
-      </div>
-
-      <div className="ai-feature ai-feature-support">
-        <span className="ai-feature-icon support-icon"></span>
-        <strong>24/7<br />Support</strong>
-      </div>
-
-
-      {/* Online Status */}
-
-      <div className="ai-floating-card">
-        <span>AI Assistant</span>
-        <strong>Online</strong>
-      </div>
-
-
-      {/* AI Orb */}
-
-      <div className="ai-orbit ai-orbit-one"></div>
-      <div className="ai-orbit ai-orbit-two"></div>
-
-      <div className="ai-glow-circle">
-        <div className="ai-core-face">
-          <span className="ai-core-eye left"></span>
-          <span className="ai-core-eye right"></span>
-          <span className="ai-core-smile"></span>
-        </div>
-      </div>
-
-    </div>
-
-
-    {/* CARD CONTENT */}
-
-    <div className="home-ai-card-content">
-
-      <span>AI HEALTH ASSISTANT</span>
-
-      <h3>
-        Your Smart Healthcare Helper
-      </h3>
-
-      <p>
-        Click here to describe your symptoms and get
-        AI-powered general health guidance.
-      </p>
-
-      <strong>
-        Try AI Assistant
-      </strong>
-
-    </div>
-
-  </button>
-
-</section>
-
-
       {/* =====================================================
           CONTACT / SUPPORT CTA
       ===================================================== */}
@@ -3245,162 +3058,275 @@ return (
             </div>
 
             <form
-              onSubmit={async (e) => {
-                e.preventDefault();
+              
+onSubmit={async (e) => {
+  e.preventDefault();
 
-                const form = e.currentTarget;
+  const form = e.currentTarget;
 
-                setRegisterError("");
-                setRegisterSuccess("");
+  setRegisterError("");
+  setRegisterSuccess("");
 
-                const formData = new FormData(e.currentTarget);
-                const fullName = formData.get("fullName")?.trim();
-                const email = formData.get("email")?.trim();
-                const mobile = formData.get("mobile")?.trim();
-                const dob = formData.get("dob");
-                const gender = formData.get("gender");
-                const bloodGroup = formData.get("bloodGroup")?.trim();
-                const address = formData.get("address")?.trim();
+  const formData = new FormData(form);
 
-                if (registerRole === "Patient" && !bloodGroup) {
-                  setRegisterError("Please select your blood group.");
-                  return;
-                }
+  const fullName = String(formData.get("fullName") || "").trim();
+  const email = String(formData.get("email") || "").trim();
+  const mobile = String(formData.get("mobile") || "").trim();
+  const dob = String(formData.get("dob") || "");
+  const gender = String(formData.get("gender") || "");
+  const bloodGroup = String(formData.get("bloodGroup") || "").trim();
+  const address = String(formData.get("address") || "").trim();
 
-                if (!address) {
-                  setRegisterError("Address is required.");
-                  return;
-                }
+  const isDoctor = registerRole === "Doctor";
 
-                if (!/^[A-Za-z ]{2,50}$/.test(fullName)) {
-                  setRegisterError("Please enter a valid full name using letters only.");
-                  return;
-                }
+  // -------------------------------------------------
+  // BASIC VALIDATION
+  // -------------------------------------------------
 
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                  setRegisterError("Please enter a valid email address.");
-                  return;
-                }
+  if (!fullName || !email || !mobile || !dob || !gender || !address) {
+    setRegisterError("Please fill in all required fields.");
+    return;
+  }
 
-                if (!/^[6-9][0-9]{9}$/.test(mobile)) {
-                  setRegisterError("Mobile number must be exactly 10 digits and start with 6-9.");
-                  return;
-                }
+  if (registerRole === "Patient" && !bloodGroup) {
+    setRegisterError("Please select your blood group.");
+    return;
+  }
 
-                if (!dob) {
-                  setRegisterError("Please select your date of birth.");
-                  return;
-                }
+  if (!/^[A-Za-z ]{2,50}$/.test(fullName)) {
+    setRegisterError("Please enter a valid full name using letters only.");
+    return;
+  }
 
-                const selectedDate = new Date(dob);
-                const today = new Date();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setRegisterError("Please enter a valid email address.");
+    return;
+  }
 
-                if (selectedDate > today) {
-                  setRegisterError("Date of birth cannot be in the future.");
-                  return;
-                }
+  if (!/^[6-9][0-9]{9}$/.test(mobile)) {
+    setRegisterError("Mobile number must be exactly 10 digits and start with 6-9.");
+    return;
+  }
 
-                if (!gender) {
-                  setRegisterError("Please select your gender.");
-                  return;
-                }
+  // -------------------------------------------------
+  // DATE OF BIRTH AND AGE VALIDATION
+  // -------------------------------------------------
 
-                const strongPassword =
-                  registerPassword.length >= 8 &&
-                  /[A-Z]/.test(registerPassword) &&
-                  /[a-z]/.test(registerPassword) &&
-                  /\d/.test(registerPassword) &&
-                  /[^A-Za-z0-9]/.test(registerPassword);
+  const [year, month, day] = dob.split("-").map(Number);
 
-                if (!strongPassword) {
-                  setRegisterError("Password must be 8+ characters and include uppercase, lowercase, number and special character.");
-                  return;
-                }
+  const birthDate = new Date(year, month - 1, day);
+  const today = new Date();
 
-                if (registerPassword !== confirmPassword) {
-                  setRegisterError("Passwords do not match.");
-                  return;
-                }
+  if (
+    birthDate.getFullYear() !== year ||
+    birthDate.getMonth() !== month - 1 ||
+    birthDate.getDate() !== day
+  ) {
+    setRegisterError("Please enter a valid date of birth.");
+    return;
+  }
 
-                try {
-                  const isDoctor = registerRole === "Doctor";
+  if (dob > [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-")) {
+    setRegisterError("Date of birth cannot be in the future.");
+    return;
+  }
 
-                  const response = await fetch(
-                    isDoctor
-                      ? `${API_URL}/auth/register-doctor`
-                      : `${API_URL}/auth/register`,
-                    {
-                      method: "POST",
-                      headers: {
-                        "Content-Type": "application/json",
-                      },
-                      body: JSON.stringify(
-                        isDoctor
-                          ? {
-                              fullName,
-                              email,
-                              password: registerPassword,
-                              mobile,
-                              dob,
-                              gender,
-                              specialization: formData.get("specialization")?.trim(),
-                              qualification: formData.get("qualification")?.trim(),
-                              medicalRegistrationNo: formData
-                                .get("medicalRegistrationNo")
-                                ?.trim(),
-                              hospitalAssociation: formData
-                                .get("hospitalAssociation")
-                                ?.trim(),
-                              address,
-                            }
-                          : {
-                              fullName,
-                              email,
-                              mobile,
-                              dob,
-                              gender,
-                              bloodGroup,
-                              address,
-                              password: registerPassword,
-                            }
-                      ),
-                    }
-                  );
+  let calculatedDoctorAge =
+    today.getFullYear() - year;
 
-                  const data = await response.json();
+  if (
+    today.getMonth() + 1 < month ||
+    (
+      today.getMonth() + 1 === month &&
+      today.getDate() < day
+    )
+  ) {
+    calculatedDoctorAge--;
+  }
 
-                  if (!response.ok) {
-                    throw new Error(data || "Registration failed");
-                  }
+  if (isDoctor && calculatedDoctorAge < 18) {
+    setRegisterError("Doctors must be at least 18 years old.");
+    return;
+  }
 
-                  if (isDoctor) {
-                    setRegisterSuccess(
-                      "Doctor application submitted successfully. Please wait for Admin approval."
-                    );
-                  } else {
-                    setRegisterSuccess(
-                      "Account created successfully. Please login."
-                    );
-                  }
+  if (calculatedDoctorAge > 120) {
+    setRegisterError("Please enter a valid date of birth.");
+    return;
+  }
 
-                  form.reset();
-                  setRegisterPassword("");
-                  setConfirmPassword("");
-                  setCalculatedAge("");
-                  setRegisterRole("Patient");
+  if (!gender) {
+    setRegisterError("Please select your gender.");
+    return;
+  }
 
-                  setTimeout(() => {
-                    openLogin(isDoctor ? "Doctor" : "Patient");
-                  }, 2000);
+  // -------------------------------------------------
+  // DOCTOR DETAILS VALIDATION
+  // -------------------------------------------------
 
-                } catch (error) {
-                  setRegisterError(
-                    error.message || "Something went wrong. Please try again."
-                  );
-                }
-                                
-              }}
-            >
+  const specialization = String(
+    formData.get("specialization") || ""
+  ).trim();
+
+  const qualification = String(
+    formData.get("qualification") || ""
+  ).trim();
+
+  const medicalRegistrationNo = String(
+    formData.get("medicalRegistrationNo") || ""
+  ).trim();
+
+  const hospitalAssociation = String(
+    formData.get("hospitalAssociation") || ""
+  ).trim();
+
+  if (isDoctor) {
+    if (
+      !specialization ||
+      !qualification ||
+      !medicalRegistrationNo ||
+      !hospitalAssociation
+    ) {
+      setRegisterError("Please complete all professional details.");
+      return;
+    }
+  }
+
+  // -------------------------------------------------
+  // PASSWORD VALIDATION
+  // -------------------------------------------------
+
+  const strongPassword =
+    registerPassword.length >= 8 &&
+    /[A-Z]/.test(registerPassword) &&
+    /[a-z]/.test(registerPassword) &&
+    /\d/.test(registerPassword) &&
+    /[^A-Za-z0-9]/.test(registerPassword);
+
+  if (!strongPassword) {
+    setRegisterError(
+      "Password must be 8+ characters and include uppercase, lowercase, number and special character."
+    );
+    return;
+  }
+
+  if (registerPassword !== confirmPassword) {
+    setRegisterError("Passwords do not match.");
+    return;
+  }
+
+  // -------------------------------------------------
+  // API REQUEST
+  // -------------------------------------------------
+
+  try {
+    const response = await fetch(
+      isDoctor
+        ? `${API_URL}/auth/register-doctor`
+        : `${API_URL}/auth/register`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(
+          isDoctor
+            ? {
+                fullName,
+                email,
+                password: registerPassword,
+                mobile,
+                dob,
+                gender,
+                specialization,
+                qualification,
+                medicalRegistrationNo,
+                hospitalAssociation,
+                address,
+              }
+            : {
+                fullName,
+                email,
+                password: registerPassword,
+                mobile,
+                dob,
+                gender,
+                bloodGroup,
+                address,
+              }
+        ),
+      }
+    );
+
+    // -------------------------------------------------
+    // SAFE RESPONSE PARSING
+    // Supports both JSON and plain-text responses.
+    // -------------------------------------------------
+
+    const responseText = await response.text();
+
+    let data = null;
+
+    if (responseText) {
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        data = responseText;
+      }
+    }
+
+    // -------------------------------------------------
+    // HANDLE API ERRORS
+    // -------------------------------------------------
+
+    if (!response.ok) {
+      const errorMessage =
+        typeof data === "string"
+          ? data
+          : data?.message ||
+            data?.error ||
+            "Registration failed. Please try again.";
+
+      throw new Error(errorMessage);
+    }
+
+    // -------------------------------------------------
+    // SUCCESS
+    // -------------------------------------------------
+
+    if (isDoctor) {
+      setRegisterSuccess(
+        "Doctor application submitted successfully. Please wait for Admin approval."
+      );
+    } else {
+      setRegisterSuccess(
+        "Account created successfully. Please login."
+      );
+    }
+
+    form.reset();
+
+    setRegisterPassword("");
+    setConfirmPassword("");
+    setCalculatedAge("");
+    setRegisterRole("Patient");
+
+    setTimeout(() => {
+      openLogin(isDoctor ? "Doctor" : "Patient");
+    }, 2000);
+
+  } catch (error) {
+    console.error("Registration error:", error);
+
+    setRegisterError(
+      error.message || "Something went wrong. Please try again."
+    );
+  }
+}}
+>
 
               <div className="register-field">
                 <label>Register As</label>
