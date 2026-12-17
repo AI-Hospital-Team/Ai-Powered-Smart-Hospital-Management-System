@@ -894,18 +894,6 @@ return (
               About
             </a>
 
-            <a
-                href="#ai-healthcare"
-                className={`nav-link ${
-                  activeSection === "ai-healthcare" ? "active" : ""
-                }`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection("ai-healthcare");
-                }}
-              >
-                AI
-              </a>
 
             <a
               href="#contact"
