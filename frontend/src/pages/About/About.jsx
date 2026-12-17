@@ -134,7 +134,6 @@ function About() {
               <span>MySQL</span>
               <span>Git &amp; GitHub</span>
               <span>React.js</span>
-              <span>Ollama</span>
               <span>Vite</span>
               <span>LLM</span>
             </div>
@@ -201,7 +200,6 @@ function About() {
               <span>MySQL</span>
               <span>Git &amp; GitHub</span>
               <span>React.js</span>
-              <span>Ollama</span>
               <span>Vite</span>
               <span>LLM</span>
             </div>
