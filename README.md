@@ -1,7 +1,5 @@
-
-
-<p align="center">
-  <strong>A Full-Stack Healthcare Management Platform with AI Integration</strong>
+ <p align="center">
+  <strong>A Full-Stack Healthcare Management Platform</strong>
 </p>
 
 <p align="center">
@@ -18,18 +16,15 @@
   <img src="https://img.shields.io/badge/Java-Backend-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java">
   <img src="https://img.shields.io/badge/Spring_Boot-Framework-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot">
   <img src="https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL">
-  <img src="https://img.shields.io/badge/Ollama-AI_Integration-111111?style=for-the-badge&logo=ollama&logoColor=white" alt="Ollama">
 </p>
 
 ---
 
 ## About the Project
 
-The **AI-Powered Smart Hospital Management System** is a full-stack web application designed to simplify and organize hospital operations through a centralized digital platform.
+The **AI Smart Hospital Management System** is a full-stack web application designed to simplify and organize hospital operations through a centralized digital platform.
 
 The system connects administrators, doctors, and patients through dedicated dashboards. It helps manage patient information, doctor details, appointments, medical records, prescriptions, and billing.
-
-It also integrates an AI Health Assistant powered by **Ollama and Llama 3.2**, providing users with general health-related information and symptom guidance.
 
 The main goal is to make hospital management more organized, accessible, and efficient.
 
@@ -43,7 +38,6 @@ The main goal is to make hospital management more organized, accessible, and eff
 - **Prescription Management:** Create and manage patient prescriptions.
 - **Billing Management:** Handle patient billing information.
 - **Notifications:** Support appointment-related notifications and reminders.
-- **AI Health Assistant:** Get general health information through an AI-powered conversational assistant.
 - **Centralized Database:** Store and manage application data using MySQL.
 
 ## Three Dedicated Dashboards
@@ -77,18 +71,6 @@ The Patient Dashboard gives patients access to their healthcare information.
 - Reschedule or cancel appointments.
 - Access available medical records.
 - View prescriptions and billing information.
-- Interact with the AI Health Assistant.
-
-## AI Health Assistant
-
-The project integrates an AI-powered Health Assistant using:
-
-- **Ollama** – AI model runtime.
-- **Llama 3.2** – Language model.
-
-The assistant allows users to interact conversationally and receive general health-related information and symptom guidance.
-
-**Important:** The AI Health Assistant is intended for informational purposes only. It does not replace professional medical advice, diagnosis, or treatment.
 
 ## Application Workflow
 
@@ -117,14 +99,8 @@ The application follows a role-based workflow:
                         v
                  SPRING BOOT APIs
                         |
-              +---------+---------+
-              |                   |
-              v                   v
-          MySQL Database      AI Assistant
-                                  |
-                                Ollama
-                                  |
-                               Llama 3.2
+                        v
+                  MySQL Database
 ```
 
 ## Technology Stack
@@ -136,7 +112,6 @@ The application follows a role-based workflow:
 | Database | MySQL |
 | ORM | Spring Data JPA |
 | Security | Spring Security |
-| AI Integration | Ollama, Llama 3.2 |
 | HTTP Client | Axios |
 | Deployment | Vercel, Render |
 | Build Tool | Maven |
@@ -149,7 +124,6 @@ The project follows a frontend-backend architecture.
 - **Frontend:** Handles the user interface, dashboards, navigation, and communication with backend APIs.
 - **Backend:** Handles application logic, API requests, validation, security, and database operations.
 - **Database:** MySQL stores application information and supports centralized data management.
-- **AI Integration:** Ollama with Llama 3.2 provides conversational health-related assistance.
 
 ## Project Structure
 
@@ -179,6 +153,7 @@ AI-Powered-Smart-Hospital-Management-System/
 
 *Note: This is a simplified view of the project structure. MySQL is used as the database and is not represented as a separate repository folder.*
 
+## Live Applications
 
 | Component | Link |
 |---|---|
@@ -194,7 +169,7 @@ AI-Powered-Smart-Hospital-Management-System/
 
 **Ongoing Development**
 
-The project is being developed and improved with the aim of providing a centralized hospital management experience with AI integration.
+The project is being developed and improved with the aim of providing a centralized hospital management experience.
 
 ---
 
