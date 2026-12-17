@@ -130,7 +130,7 @@ function Project() {
           </span>
 
           <h1>
-            AI-Powered Smart Hospital
+            AI Smart Hospital
             <span> Management System</span>
           </h1>
 
@@ -187,8 +187,6 @@ function Project() {
               <span>Git</span>
               <span>GitHub</span>
               <span>REST API</span>
-              <span>Ollama</span>
-              <span>Llama 3.2</span>
               <span>Vite</span>
             </div>
 
@@ -377,7 +375,7 @@ function Project() {
                   <>
                     <h2>📄 Project Report</h2>
                     <p>
-                      AI-Powered Smart Hospital Management System
+                      AI Smart Hospital Management System
                     </p>
                   </>
                 )}
@@ -424,7 +422,7 @@ function Project() {
                   <h3>1. Project Overview</h3>
 
                   <p>
-                    The AI-Powered Smart Hospital Management System
+                    The AI Smart Hospital Management System
                     is a full-stack healthcare management application
                     designed to digitally manage hospital operations
                     and connect Administrators, Doctors and Patients
@@ -535,8 +533,6 @@ function Project() {
                     <span>Spring Boot</span>
                     <span>MySQL</span>
                     <span>REST API</span>
-                    <span>Ollama</span>
-                    <span>Llama 3.2</span>
                     <span>Git</span>
                     <span>GitHub</span>
                   </div>
@@ -561,7 +557,6 @@ function Project() {
                     <div>MySQL Database</div>
                     <span>+</span>
 
-                    <div>Ollama + Llama 3.2</div>
                   </div>
                 </section>
 
@@ -578,7 +573,6 @@ function Project() {
                     <li>Prescription Module</li>
                     <li>Billing Module</li>
                     <li>Password Reset Module</li>
-                    <li>AI Health Assistant Module</li>
                   </ul>
                 </section>
 
@@ -672,23 +666,7 @@ function Project() {
                 </section>
 
                 <section>
-                  <h3>16. AI Health Assistant</h3>
 
-                  <p>
-                    The AI Health Assistant allows patients to enter
-                    symptoms and receive an AI-generated informational
-                    response.
-                  </p>
-
-                  <div className="ai-flow">
-                    Symptoms → Spring Boot → Ollama → Llama 3.2 → Response
-                  </div>
-
-                  <p className="document-note">
-                    The AI Health Assistant is an informational support
-                    feature and does not replace professional medical
-                    diagnosis or treatment.
-                  </p>
                 </section>
 
                 <section>
@@ -737,21 +715,6 @@ function Project() {
                   </ul>
                 </section>
 
-                <section>
-                  <h3>21. Limitations</h3>
-
-                  <ul>
-                    <li>AI responses depend on the language model.</li>
-                    <li>
-                      AI assistance should not replace professional
-                      medical advice.
-                    </li>
-                    <li>
-                      Production deployment requires additional
-                      security and infrastructure configuration.
-                    </li>
-                  </ul>
-                </section>
 
                 <section>
                   <h3>22. Future Scope</h3>
@@ -807,7 +770,7 @@ function Project() {
                   <p>
                     The project demonstrates practical implementation
                     of Java, Spring Boot, React, MySQL, REST APIs,
-                    Git/GitHub, Ollama and Llama 3.2.
+                    Git/GitHub.
                   </p>
                 </section>
 
@@ -883,16 +846,6 @@ function Project() {
                     project through the AI Health Assistant to provide
                     informational responses based on user-provided
                     symptoms.
-                  </p>
-                </section>
-
-                <section>
-                  <h3>🦙 Ollama & Llama 3.2</h3>
-
-                  <p>
-                    Ollama is used to run the Llama 3.2 language model
-                    locally. The model processes the user's symptom
-                    input and generates an AI response.
                   </p>
                 </section>
 
@@ -1008,9 +961,6 @@ function Project() {
                     MySQL Database
                   </p>
 
-                  <p>
-                    AI Health Assistant → Ollama → Llama 3.2
-                  </p>
                 </section>
 
                 <section>
@@ -1026,16 +976,6 @@ function Project() {
                     <li>Billing</li>
                     <li>AI Health Assistant</li>
                   </ul>
-                </section>
-
-                <section>
-                  <h3>Slide 9 — AI Health Assistant</h3>
-
-                  <p>
-                    The AI Health Assistant uses Ollama and Llama 3.2
-                    to generate informational responses based on
-                    user-provided symptoms.
-                  </p>
                 </section>
 
                 <section>

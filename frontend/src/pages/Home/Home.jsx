@@ -1308,32 +1308,12 @@ return (
                     <Icon name="arrow" size={17} />
                   </span>
                 </button>
-
-                <button
-                  type="button"
-                  className="hero-assistant-card health-assistant"
-                  onClick={() => navigate("/ai-health-assistant")}
-                >
-                  <span className="assistant-icon health-icon">
-                    <Icon
-                      name="ai"
-                      size={24}
-                      strokeWidth={1.8}
-                    />
-                  </span>
-                  <span className="assistant-content">
-                    <strong>AI Healthcare Assistant</strong>
-                  </span>
-                  <span className="assistant-arrow">
-                    <Icon name="arrow" size={17} />
-                  </span>
-                </button>
               </div>
 
               <div className="hero-card-footer">
                 <div className="footer-status">
                   <span className="status-dot"></span>
-                  <strong>2 Smart Healthcare Tools</strong>
+                  <strong> Smart Healthcare Tool</strong>
                 </div>
                 <span className="footer-separator"></span>
                 <span className="footer-text">
@@ -1533,45 +1513,7 @@ return (
     Explore →
   </a>
 </div>
-
-    {/* AI Healthcare */}
-    <div className="service-card ai-card">
-      <div className="service-icon">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <rect x="5" y="6" width="14" height="13" rx="3" />
-          <path d="M9 6V4M15 6V4M9 19v2M15 19v2" />
-          <circle cx="9.5" cy="12" r="1" />
-          <circle cx="14.5" cy="12" r="1" />
-          <path d="M9 16h6" />
-        </svg>
-      </div>
-
-      <h3>AI Healthcare</h3>
-
-      <p>
-        Use intelligent healthcare tools for symptom
-        analysis, risk alerts and medical information.
-      </p>
-
-      <a
-        href="#ai-healthcare"
-        onClick={(e) => {
-          e.preventDefault();
-          navigate("/ai-health-assistant");
-        }}
-      >
-        Explore AI →
-      </a>
-    </div>
-
-  </div>
+</div>
 </section>
 
 {/* =====================================================
@@ -2489,123 +2431,6 @@ return (
           </div>
         </div>
       </section>
-
-{/* =====================================================
-    AI HEALTH ASSISTANT — REDIRECT CARD
-===================================================== */}
-<section className="home-ai-section" id="ai-healthcare">
-
-  {/* LEFT SIDE */}
-  <div className="home-ai-content">
-
-    <span className="home-ai-label">
-      AI HEALTHCARE
-    </span>
-
-    <h2>
-      Smart Healthcare,
-      <br />
-      Powered by AI
-    </h2>
-
-    <p>
-      Get general health guidance from our AI Health
-      Assistant. Describe your symptoms and receive
-      helpful information instantly.
-    </p>
-
-    <button
-      type="button"
-      className="home-ai-button"
-      onClick={() => navigate("/ai-health-assistant")}
-    >
-      Open AI Health Assistant
-    </button>
-
-  </div>
-
-
-  {/* RIGHT SIDE */}
-  <button
-    type="button"
-    className="home-ai-card"
-    onClick={() => navigate("/ai-health-assistant")}
-  >
-
-    <div className="home-ai-image">
-
-      {/* Floating Features */}
-
-      <div className="ai-feature ai-feature-guidance">
-        <span className="ai-feature-icon guidance-icon"></span>
-        <strong>Instant<br />Guidance</strong>
-      </div>
-
-      <div className="ai-feature ai-feature-symptom">
-        <span className="ai-feature-icon symptom-icon"></span>
-        <strong>Symptom<br />Analysis</strong>
-      </div>
-
-      <div className="ai-feature ai-feature-safe">
-        <span className="ai-feature-icon safe-icon"></span>
-        <strong>Safe &<br />Reliable</strong>
-      </div>
-
-      <div className="ai-feature ai-feature-support">
-        <span className="ai-feature-icon support-icon"></span>
-        <strong>24/7<br />Support</strong>
-      </div>
-
-
-      {/* Online Status */}
-
-      <div className="ai-floating-card">
-        <span>AI Assistant</span>
-        <strong>Online</strong>
-      </div>
-
-
-      {/* AI Orb */}
-
-      <div className="ai-orbit ai-orbit-one"></div>
-      <div className="ai-orbit ai-orbit-two"></div>
-
-      <div className="ai-glow-circle">
-        <div className="ai-core-face">
-          <span className="ai-core-eye left"></span>
-          <span className="ai-core-eye right"></span>
-          <span className="ai-core-smile"></span>
-        </div>
-      </div>
-
-    </div>
-
-
-    {/* CARD CONTENT */}
-
-    <div className="home-ai-card-content">
-
-      <span>AI HEALTH ASSISTANT</span>
-
-      <h3>
-        Your Smart Healthcare Helper
-      </h3>
-
-      <p>
-        Click here to describe your symptoms and get
-        AI-powered general health guidance.
-      </p>
-
-      <strong>
-        Try AI Assistant
-      </strong>
-
-    </div>
-
-  </button>
-
-</section>
-
 
       {/* =====================================================
           CONTACT / SUPPORT CTA

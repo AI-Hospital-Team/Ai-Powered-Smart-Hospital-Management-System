@@ -9,7 +9,6 @@ const Home = lazy(() => import("./pages/Home/Home"));
 const About = lazy(() => import("./pages/About/About"));
 const Project = lazy(() => import("./pages/Project/Project"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword/ForgotPassword"));
-const AIHealthAssistant = lazy(() => import("./pages/AIHealthAssistant/AIHealthAssistant"));
 
 // LAYOUT AND ROUTE PROTECTION
 const DashboardLayout = lazy(() => import("./layouts/DashboardLayout"));
@@ -280,7 +279,6 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/about" element={<About />} />
           <Route path="/project" element={<Project />} />
-          <Route path="/ai-health-assistant" element={<AIHealthAssistant />} />
 
           {/* ADMIN ROUTES */}
           <Route
